@@ -42,7 +42,7 @@ details summary{cursor:pointer;color:var(--blue);font-weight:600;margin:6px 0}
 </div><div id="distInfo" class="note"></div></div>
 
 <div class="card"><h2>2. Такси (Яндекс Go, Эконом)</h2><div class="grid">
-<label>Расстояние между точками, км<small>Чем больше км, тем дороже такси</small><input type="number" id="dpt" min="0" step="0.5" value="10"></label>
+<label>Расстояние между точками, км<small>Стоимость зависит от км и времени в пути</small><input type="number" id="dpt" min="0" step="0.5" value="10"></label>
 <label>Трансфер в городе командировки, км<small>Вокзал/аэропорт — город</small><input type="number" id="dtr" min="0" step="0.5" value="10"></label>
 <label>Трансфер в Казани, км<small>Вокзал/аэропорт — дом/офис</small><input type="number" id="dkz" min="0" step="0.5" value="10"></label>
 <label>Поездок такси в Казани и трансферов в городе командировки<div class="fixed" id="fixTr"></div></label>
@@ -88,16 +88,67 @@ details summary{cursor:pointer;color:var(--blue);font-weight:600;margin:6px 0}
 <div class="note">Расчёт ориентировочный. Решение о виде транспорта принимает Транспортная служба.</div>
 </aside></div>
 <script>
-const CFG={"kazan": {"start": 99, "perkm": 12, "incl": 1.5}, "ownKm": 12, "transfers": 2, "cities": [{"name": "Москва", "km": 810, "src": "Suntrans / Ingruz", "chk": 830, "chksrc": "Википедия", "note": "", "start": 189, "perkm": 13, "incl": 1}, {"name": "Санкт-Петербург", "km": 1500, "src": "Suntrans / Ingruz", "chk": 1530, "chksrc": "Википедия", "note": "", "start": 149, "perkm": 12, "incl": 1}, {"name": "Нижний Новгород", "km": 400, "src": "Среднее: 392–410 (Википедия, GdeBenz, Maintransport, Ruroads)", "chk": 392, "chksrc": "Maintransport", "note": "", "start": 95, "perkm": 14, "incl": 0.5}, {"name": "Набережные Челны", "km": 240, "src": "Suntrans / Ingruz", "chk": 236, "chksrc": "Route-info", "note": "", "start": 79, "perkm": 11, "incl": 0}, {"name": "Нижнекамск", "km": 199, "src": "Route-info", "chk": 233, "chksrc": "Википедия", "note": "Источники расходятся — проверить по навигатору", "start": 79, "perkm": 13.5, "incl": 0}, {"name": "Альметьевск", "km": 252, "src": "Route-info", "chk": 250, "chksrc": "Википедия", "note": "", "start": 69, "perkm": 12, "incl": 0}, {"name": "Уфа", "km": 530, "src": "Suntrans / Ingruz", "chk": 523, "chksrc": "Википедия", "note": "", "start": 99, "perkm": 13, "incl": 1}, {"name": "Стерлитамак", "km": 620, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 69, "perkm": 11.5, "incl": 0}, {"name": "Самара", "km": 360, "src": "Suntrans / Ingruz", "chk": 362, "chksrc": "GdeBenz", "note": "Значение 509 км в Википедии не подтверждается другими источниками", "start": 99, "perkm": 13.5, "incl": 1}, {"name": "Тольятти", "km": 340, "src": "Suntrans / Ingruz", "chk": 331, "chksrc": "Википедия", "note": "", "start": 89, "perkm": 12, "incl": 0}, {"name": "Ульяновск", "km": 250, "src": "Suntrans / Ingruz", "chk": 267, "chksrc": "Википедия", "note": "", "start": 89, "perkm": 13, "incl": 0}, {"name": "Саратов", "km": 710, "src": "Suntrans / Ingruz", "chk": 669, "chksrc": "Википедия", "note": "", "start": 89, "perkm": 13.5, "incl": 0}, {"name": "Волгоград", "km": 1100, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 80, "perkm": 12, "incl": 0.5}, {"name": "Ярославль", "km": 740, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 12.5, "incl": 0}, {"name": "Иваново", "km": 620, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 13, "incl": 0}, {"name": "Кострома", "km": 710, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 13, "incl": 0}, {"name": "Владимир", "km": 620, "src": "Suntrans / Ingruz", "chk": 644, "chksrc": "GdeBenz", "note": "", "start": 85, "perkm": 13.5, "incl": 0}, {"name": "Ижевск", "km": 390, "src": "Suntrans / Ingruz", "chk": 401, "chksrc": "Википедия", "note": "", "start": 95, "perkm": 15, "incl": 0}, {"name": "Киров", "km": 395, "src": "Википедия", "chk": null, "chksrc": null, "note": "", "start": 80, "perkm": 12, "incl": 0}, {"name": "Йошкар-Ола", "km": 150, "src": "Suntrans / Ingruz", "chk": 146, "chksrc": "Википедия", "note": "", "start": 75, "perkm": 14, "incl": 0}, {"name": "Чебоксары", "km": 160, "src": "Suntrans / Ingruz", "chk": 164, "chksrc": "Википедия", "note": "", "start": 79, "perkm": 12.5, "incl": 0}, {"name": "Оренбург", "km": 760, "src": "Suntrans / Ingruz", "chk": 800, "chksrc": "Википедия", "note": "", "start": 105, "perkm": 11.5, "incl": 0}, {"name": "Пенза", "km": 610, "src": "Suntrans / Ingruz", "chk": 572, "chksrc": "Википедия", "note": "", "start": 79, "perkm": 12.5, "incl": 0.5}, {"name": "Пермь", "km": 590, "src": "Suntrans / Ingruz", "chk": 682, "chksrc": "Википедия", "note": "Большое расхождение — обязательно проверить по навигатору", "start": 95, "perkm": 14, "incl": 1.5}, {"name": "Екатеринбург", "km": 950, "src": "Suntrans / Ingruz", "chk": 1060, "chksrc": "Википедия", "note": "Большое расхождение — обязательно проверить по навигатору", "start": 95, "perkm": 14, "incl": 0.5}, {"name": "Челябинск", "km": 950, "src": "Suntrans / Ingruz", "chk": 966, "chksrc": "Википедия", "note": "", "start": 80, "perkm": 12.5, "incl": 0.5}, {"name": "Новосибирск", "km": 2500, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 99, "perkm": 15, "incl": 0.7}, {"name": "Воронеж", "km": 1000, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "Тариф: посадка в авто, далее по км и минутам", "start": 90, "perkm": 14, "incl": 0}, {"name": "Рязань", "km": 910, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 100, "perkm": 14.5, "incl": 0}, {"name": "Тула", "km": 990, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 95, "perkm": 14.5, "incl": 0}, {"name": "Тверь", "km": 970, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 95, "perkm": 14, "incl": 0}, {"name": "Калуга", "km": 1000, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 12, "incl": 0}, {"name": "Ростов-на-Дону", "km": 1500, "src": "Suntrans / Ingruz", "chk": 1438, "chksrc": "Roadme", "note": "Тариф: посадка в авто, далее по км и минутам", "start": 90, "perkm": 12.5, "incl": 0}, {"name": "Краснодар", "km": 1800, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 95, "perkm": 15, "incl": 0.9}]};
+// ===== СПРАВОЧНИК (редактировать здесь) =====
+// ownKm — стоимость 1 км служебного автомобиля, руб. (единая для всех городов)
+// transfers — число поездок такси в Казани и трансферов в городе командировки
+// kazan — тариф такси в Казани: start — старт, руб.; perkm — цена за 1 км; incl — км, включённые в старт
+// cities — по одному городу в строке: km — расстояние от Казани, start/perkm/incl — тариф такси города
+// ===== СПРАВОЧНИК (редактировать здесь) =====
+// ownKm — стоимость 1 км служебного автомобиля, руб. (единая для всех городов)
+// transfers — число поездок такси в Казани и трансферов в городе командировки
+// kazan — тариф такси в Казани: start — старт, руб.; perkm — цена за 1 км; permin — цена за 1 мин;
+//         incl — км и inclMin — минуты, включённые в старт; speed — средняя скорость такси, км/ч
+// cities — по одному городу в строке: km — расстояние от Казани, остальное — тариф такси города и средняя скорость (speed)
+const CFG={
+  ownKm: 12,
+  transfers: 2,
+  kazan: {"start": 99, "perkm": 12, "permin": 7, "incl": 1.5, "inclMin": 4, "speed": 30},
+  cities: [
+  {"name": "Москва", "km": 810, "src": "Suntrans / Ingruz", "chk": 830, "chksrc": "Википедия", "note": "", "start": 189, "perkm": 13, "permin": 13, "incl": 1, "inclMin": 3, "speed": 30},
+  {"name": "Санкт-Петербург", "km": 1500, "src": "Suntrans / Ingruz", "chk": 1530, "chksrc": "Википедия", "note": "", "start": 149, "perkm": 12, "permin": 12, "incl": 1, "inclMin": 3, "speed": 30},
+  {"name": "Нижний Новгород", "km": 400, "src": "Среднее: 392–410 (Википедия, GdeBenz, Maintransport, Ruroads)", "chk": 392, "chksrc": "Maintransport", "note": "", "start": 95, "perkm": 14, "permin": 7, "incl": 0.5, "inclMin": 1, "speed": 30},
+  {"name": "Набережные Челны", "km": 240, "src": "Suntrans / Ingruz", "chk": 236, "chksrc": "Route-info", "note": "", "start": 79, "perkm": 11, "permin": 6.5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Нижнекамск", "km": 199, "src": "Route-info", "chk": 233, "chksrc": "Википедия", "note": "Источники расходятся — проверить по навигатору", "start": 79, "perkm": 13.5, "permin": 5.5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Альметьевск", "km": 252, "src": "Route-info", "chk": 250, "chksrc": "Википедия", "note": "", "start": 69, "perkm": 12, "permin": 5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Уфа", "km": 530, "src": "Suntrans / Ingruz", "chk": 523, "chksrc": "Википедия", "note": "", "start": 99, "perkm": 13, "permin": 6.5, "incl": 1, "inclMin": 1.5, "speed": 30},
+  {"name": "Стерлитамак", "km": 620, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 69, "perkm": 11.5, "permin": 5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Самара", "km": 360, "src": "Suntrans / Ingruz", "chk": 362, "chksrc": "GdeBenz", "note": "Значение 509 км в Википедии не подтверждается другими источниками", "start": 99, "perkm": 13.5, "permin": 6.5, "incl": 1, "inclMin": 2.5, "speed": 30},
+  {"name": "Тольятти", "km": 340, "src": "Suntrans / Ingruz", "chk": 331, "chksrc": "Википедия", "note": "", "start": 89, "perkm": 12, "permin": 6, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Ульяновск", "km": 250, "src": "Suntrans / Ingruz", "chk": 267, "chksrc": "Википедия", "note": "", "start": 89, "perkm": 13, "permin": 6, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Саратов", "km": 710, "src": "Suntrans / Ingruz", "chk": 669, "chksrc": "Википедия", "note": "", "start": 89, "perkm": 13.5, "permin": 5.5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Волгоград", "km": 1100, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 80, "perkm": 12, "permin": 5, "incl": 0.5, "inclMin": 1.5, "speed": 30},
+  {"name": "Ярославль", "km": 740, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 12.5, "permin": 6.5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Иваново", "km": 620, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 13, "permin": 6, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Кострома", "km": 710, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 13, "permin": 6, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Владимир", "km": 620, "src": "Suntrans / Ingruz", "chk": 644, "chksrc": "GdeBenz", "note": "", "start": 85, "perkm": 13.5, "permin": 7, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Ижевск", "km": 390, "src": "Suntrans / Ingruz", "chk": 401, "chksrc": "Википедия", "note": "", "start": 95, "perkm": 15, "permin": 6.5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Киров", "km": 395, "src": "Википедия", "chk": null, "chksrc": null, "note": "", "start": 80, "perkm": 12, "permin": 6, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Йошкар-Ола", "km": 150, "src": "Suntrans / Ingruz", "chk": 146, "chksrc": "Википедия", "note": "", "start": 75, "perkm": 14, "permin": 4.5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Чебоксары", "km": 160, "src": "Suntrans / Ingruz", "chk": 164, "chksrc": "Википедия", "note": "", "start": 79, "perkm": 12.5, "permin": 5.5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Оренбург", "km": 760, "src": "Suntrans / Ingruz", "chk": 800, "chksrc": "Википедия", "note": "", "start": 105, "perkm": 11.5, "permin": 7, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Пенза", "km": 610, "src": "Suntrans / Ingruz", "chk": 572, "chksrc": "Википедия", "note": "", "start": 79, "perkm": 12.5, "permin": 6, "incl": 0.5, "inclMin": 1, "speed": 30},
+  {"name": "Пермь", "km": 590, "src": "Suntrans / Ingruz", "chk": 682, "chksrc": "Википедия", "note": "Большое расхождение — обязательно проверить по навигатору", "start": 95, "perkm": 14, "permin": 6, "incl": 1.5, "inclMin": 4, "speed": 30},
+  {"name": "Екатеринбург", "km": 950, "src": "Suntrans / Ingruz", "chk": 1060, "chksrc": "Википедия", "note": "Большое расхождение — обязательно проверить по навигатору", "start": 95, "perkm": 14, "permin": 7, "incl": 0.5, "inclMin": 1.5, "speed": 30},
+  {"name": "Челябинск", "km": 950, "src": "Suntrans / Ingruz", "chk": 966, "chksrc": "Википедия", "note": "", "start": 80, "perkm": 12.5, "permin": 6, "incl": 0.5, "inclMin": 2, "speed": 30},
+  {"name": "Новосибирск", "km": 2500, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 99, "perkm": 15, "permin": 6.5, "incl": 0.7, "inclMin": 2.1, "speed": 30},
+  {"name": "Воронеж", "km": 1000, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "Тариф: посадка в авто, далее по км и минутам", "start": 90, "perkm": 14, "permin": 7, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Рязань", "km": 910, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 100, "perkm": 14.5, "permin": 7, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Тула", "km": 990, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 95, "perkm": 14.5, "permin": 8, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Тверь", "km": 970, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 95, "perkm": 14, "permin": 7.5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Калуга", "km": 1000, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 12, "permin": 6.5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Ростов-на-Дону", "km": 1500, "src": "Suntrans / Ingruz", "chk": 1438, "chksrc": "Roadme", "note": "Тариф: посадка в авто, далее по км и минутам", "start": 90, "perkm": 12.5, "permin": 7.5, "incl": 0, "inclMin": 0, "speed": 30},
+  {"name": "Краснодар", "km": 1800, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 95, "perkm": 15, "permin": 7, "incl": 0.9, "inclMin": 2.7, "speed": 30}
+  ]
+};
 
-function fare(d,s,k,ik){return Math.round(s+Math.max(0,d-ik)*k);}
+function fare(d,s,k,ik,pm,im,sp){return Math.round(s+Math.max(0,d-ik)*k+Math.max(0,d/sp*60-im)*pm);}
 function calculate(v,cfg){
   const c=cfg.cities.find(x=>x.name===v.city);
   const km=v.ovr>0?v.ovr:(c?c.km:0);
   const tot=km*2+v.dpt*v.pts;
-  const fKz=fare(v.dkz,cfg.kazan.start,cfg.kazan.perkm,cfg.kazan.incl);
-  const fPt=c?fare(v.dpt,c.start,c.perkm,c.incl):0;
-  const fTr=c?fare(v.dtr,c.start,c.perkm,c.incl):0;
+  const fKz=fare(v.dkz,cfg.kazan.start,cfg.kazan.perkm,cfg.kazan.incl,cfg.kazan.permin,cfg.kazan.inclMin,cfg.kazan.speed);
+  const fPt=c?fare(v.dpt,c.start,c.perkm,c.incl,c.permin,c.inclMin,c.speed):0;
+  const fTr=c?fare(v.dtr,c.start,c.perkm,c.incl,c.permin,c.inclMin,c.speed):0;
   const own={fuel:tot*cfg.ownKm,toll:v.toll,per:v.days*v.per*(v.emp+v.drv),idle:v.idleDays*v.idleCost*v.drv,hot:v.nights*v.hotel*(v.emp+v.drv*v.drvHotel)};
   own.total=own.fuel+own.toll+own.per+own.idle+own.hot;
   const hire={serv:tot*v.hKm,toll:v.toll,per:v.days*v.per*(v.emp+v.drv*v.hDrv),idle:v.idleDays*v.hIdle*v.drv,hot:v.nights*v.hotel*(v.emp+v.drv*v.hDrv)};
@@ -125,7 +176,7 @@ const rows=(a)=>'<table>'+a.map(r=>`<tr class="${r[2]||''}"><td>${r[0]}</td><td>
 function render(){
   const v=val(),r=calculate(v,CFG);
   $('distInfo').innerHTML=r.c?`Расстояние в одну сторону: <b>${r.km} км</b> `+(v.ovr>0?'(введено вручную)':`(справочник: ${r.c.src})`)+(r.c.chk&&!v.ovr?`. Проверочное значение: ${r.c.chk} км (${r.c.chksrc})`:'')+(r.c.note&&!v.ovr?`<div class="warn">${r.c.note}</div>`:''):'Город не найден';
-  $('taxiInfo').innerHTML=`Стоимость поездки такси: Казань — <b>${fmt(r.fKz)}</b>, между точками — <b>${fmt(r.fPt)}</b>, трансфер в городе — <b>${fmt(r.fTr)}</b>. Формула: старт + (км − включено в старт) × цена за 1 км.`;
+  $('taxiInfo').innerHTML=`Стоимость поездки такси: Казань — <b>${fmt(r.fKz)}</b>, между точками — <b>${fmt(r.fPt)}</b>, трансфер в городе — <b>${fmt(r.fTr)}</b>. Формула: старт + (км − включено в старт) × цена за 1 км + (время − включено в старт) × цена за 1 мин; время = км ÷ средняя скорость по городу (${r.c?r.c.speed:'—'} км/ч в городе командировки, ${CFG.kazan.speed} км/ч в Казани).`;
   const recEl=$('rec');recEl.textContent=r.rec;recEl.className='rec '+(r.km===0?'bad':r.rec.startsWith('Общественный')?'pub':'car');
   const best=r.rec.startsWith('Общественный')?'pub':(v.free?'own':'hire');
   const op=(k,t,x)=>`<div class="opt ${best===k?'best':''}"><span>${t}</span><b>${fmt(x)}</b></div>`;
