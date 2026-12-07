@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор выбора транспорта для командировки</title>
+<style>
+:root{--blue:#1f4e78;--bg:#f3f6fa;--card:#fff;--line:#d9e1ea;--ok:#1b7f3b;--bad:#c0392b;--inp:#fff8e1}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:#222;font-size:15px}
+header{background:var(--blue);color:#fff;padding:18px 24px}header h1{margin:0;font-size:21px}header p{margin:6px 0 0;opacity:.85;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1fr 400px;gap:18px;align-items:start}
+@media(max-width:960px){.wrap{grid-template-columns:1fr}.side{position:static!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:16px;color:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;font-size:13px;color:#445;gap:4px}
+label small{color:#889;font-size:11.5px;font-weight:normal}
+input,select{font:inherit;padding:8px 9px;border:1px solid #c5cfda;border-radius:7px;background:var(--inp);width:100%}
+input:focus,select:focus{outline:2px solid #7aa7d6;border-color:#7aa7d6}
+.fixed{background:#eef3ee;color:#333;padding:8px 9px;border:1px solid #d3dfd3;border-radius:7px}
+.side{position:sticky;top:12px}
+.rec{border-radius:10px;padding:16px;color:#fff;font-weight:600;font-size:17px;margin-bottom:12px;text-align:center}
+.rec.pub{background:var(--ok)}.rec.car{background:var(--blue)}.rec.bad{background:var(--bad)}
+.opt{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.opt b{font-size:16px}.opt.best{background:#e8f5e9;margin:0 -8px;padding:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 10px}td{padding:5px 0;border-bottom:1px dashed var(--line)}td:last-child{text-align:right;white-space:nowrap}
+.tot td{font-weight:700;border-bottom:2px solid var(--line)}
+.chk{padding:5px 0;font-size:14px}.y{color:var(--ok)}.n{color:var(--bad)}
+.note{font-size:12.5px;color:#667;margin-top:8px}.warn{background:#fff3cd;border:1px solid #ffe08a;padding:8px 10px;border-radius:7px;font-size:13px;margin-top:8px}
+details summary{cursor:pointer;color:var(--blue);font-weight:600;margin:6px 0}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:7px;padding:9px 14px;cursor:pointer;font:inherit}
+@media print{.btn,header p{display:none}.wrap{display:block}.side{position:static}}
+</style></head><body>
+<header><h1>Калькулятор выбора транспорта для командировки</h1><p>Отправление из Казани. Сравнение: служебный автомобиль, наёмный автомобиль, общественный транспорт с такси в обоих городах</p></header>
+<div class="wrap"><div class="main">
+
+<div class="card"><h2>1. Маршрут и поездка</h2><div class="grid">
+<label>Город командировки<select id="city"></select></label>
+<label>Расстояние по навигатору, км<small>Необязательно: заменит значение из справочника</small><input type="number" id="ovr" min="0" value="0"></label>
+<label>Количество сотрудников<input type="number" id="emp" min="1" value="1"></label>
+<label>Количество дней командировки<input type="number" id="days" min="1" value="2"></label>
+<label>Количество ночей в гостинице<input type="number" id="nights" min="0" value="1"></label>
+<label>Точек внутри города (визиты, монтажи)<input type="number" id="pts" min="0" value="3"></label>
+<label>Гостиница, руб./ночь<small>На одного человека</small><input type="number" id="hotel" min="0" value="4500"></label>
+<label>Суточные, руб./день<small>На одного человека</small><input type="number" id="per" min="0" value="700"></label>
+</div><div id="distInfo" class="note"></div></div>
+
+<div class="card"><h2>2. Такси (Яндекс Go, Эконом)</h2><div class="grid">
+<label>Расстояние между точками, км<small>Чем больше км, тем дороже такси</small><input type="number" id="dpt" min="0" step="0.5" value="10"></label>
+<label>Трансфер в городе командировки, км<small>Вокзал/аэропорт — город</small><input type="number" id="dtr" min="0" step="0.5" value="10"></label>
+<label>Трансфер в Казани, км<small>Вокзал/аэропорт — дом/офис</small><input type="number" id="dkz" min="0" step="0.5" value="10"></label>
+<label>Поездок такси в Казани и трансферов в городе командировки<div class="fixed" id="fixTr"></div></label>
+</div><div class="note" id="taxiInfo"></div></div>
+
+<div class="card"><h2>3. Автомобили: общие данные</h2><div class="grid">
+<label>Платные дороги туда и обратно, руб.<input type="number" id="toll" min="0" value="800"></label>
+<label>Количество водителей<small>0 — если едет сам сотрудник</small><input type="number" id="drv" min="0" value="1"></label>
+<label>Дни простоя водителя<input type="number" id="idleDays" min="0" value="2"></label>
+</div></div>
+
+<div class="card"><h2>4. Служебный автомобиль (с водителем)</h2><div class="grid">
+<label>Свободный служебный автомобиль есть?<select id="free"><option value="1">Да</option><option value="0">Нет</option></select></label>
+<label>Стоимость 1 км, руб.<div class="fixed" id="ownKm"></div></label>
+<label>Стоимость простоя водителя, руб./день<input type="number" id="idleCost" min="0" value="3000"></label>
+<label>Гостиница и суточные водителя оплачиваются?<select id="drvHotel"><option value="1">Да</option><option value="0">Нет</option></select></label>
+</div></div>
+
+<div class="card"><h2>5. Наёмный автомобиль (со стороны, с водителем)</h2><div class="grid">
+<label>Стоимость услуги за 1 км, руб.<small>По договору с перевозчиком</small><input type="number" id="hKm" min="0" value="25"></label>
+<label>Стоимость простоя за день, руб.<input type="number" id="hIdle" min="0" value="4000"></label>
+<label>Проживание и суточные водителя оплачивает компания?<select id="hDrv"><option value="0">Нет</option><option value="1">Да</option></select></label>
+</div></div>
+
+<div class="card"><h2>6. Общественный транспорт и расписание (п. 3.2 регламента)</h2><div class="grid">
+<label>Билеты туда и обратно на человека, руб.<input type="number" id="ticket" min="0" value="9000"></label>
+<label>Время в пути на автомобиле (туда), ч<input type="number" id="tCar" min="0" step="0.1" value="6.5"></label>
+<label>Время «от двери до двери» общественным транспортом (туда), ч<input type="number" id="tPub" min="0" step="0.1" value="7"></label>
+<label>Количество пересадок<input type="number" id="transf" min="0" value="0"></label>
+<label>Отправление не ранее 05:00?<select id="dep"><option value="1">Да</option><option value="0">Нет</option></select></label>
+<label>Прибытие к ночёвке не позднее 23:00?<select id="arr"><option value="1">Да</option><option value="0">Нет</option></select></label>
+<label>Прибытие не позднее чем за 2 часа до встречи?<select id="buf"><option value="1">Да</option><option value="0">Нет</option></select></label>
+<label>Обратный рейс позволяет вовремя вернуться?<select id="ret"><option value="1">Да</option><option value="0">Нет</option></select></label>
+</div></div>
+
+</div>
+<aside class="side">
+<div id="rec" class="rec"></div>
+<div class="card"><h2>Сравнение затрат</h2><div id="opts"></div><div id="diffs" class="note"></div></div>
+<div class="card"><h2>Проверки расписания</h2><div id="checks"></div></div>
+<div class="card"><details open><summary>Расшифровка затрат</summary><div id="detail"></div></details>
+<button class="btn" onclick="window.print()">Печать</button></div>
+<div class="note">Расчёт ориентировочный. Решение о виде транспорта принимает Транспортная служба.</div>
+</aside></div>
+<script>
+const CFG={"kazan": {"start": 99, "perkm": 12, "incl": 1.5}, "ownKm": 12, "transfers": 2, "cities": [{"name": "Москва", "km": 810, "src": "Suntrans / Ingruz", "chk": 830, "chksrc": "Википедия", "note": "", "start": 189, "perkm": 13, "incl": 1}, {"name": "Санкт-Петербург", "km": 1500, "src": "Suntrans / Ingruz", "chk": 1530, "chksrc": "Википедия", "note": "", "start": 149, "perkm": 12, "incl": 1}, {"name": "Нижний Новгород", "km": 400, "src": "Среднее: 392–410 (Википедия, GdeBenz, Maintransport, Ruroads)", "chk": 392, "chksrc": "Maintransport", "note": "", "start": 95, "perkm": 14, "incl": 0.5}, {"name": "Набережные Челны", "km": 240, "src": "Suntrans / Ingruz", "chk": 236, "chksrc": "Route-info", "note": "", "start": 79, "perkm": 11, "incl": 0}, {"name": "Нижнекамск", "km": 199, "src": "Route-info", "chk": 233, "chksrc": "Википедия", "note": "Источники расходятся — проверить по навигатору", "start": 79, "perkm": 13.5, "incl": 0}, {"name": "Альметьевск", "km": 252, "src": "Route-info", "chk": 250, "chksrc": "Википедия", "note": "", "start": 69, "perkm": 12, "incl": 0}, {"name": "Уфа", "km": 530, "src": "Suntrans / Ingruz", "chk": 523, "chksrc": "Википедия", "note": "", "start": 99, "perkm": 13, "incl": 1}, {"name": "Стерлитамак", "km": 620, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 69, "perkm": 11.5, "incl": 0}, {"name": "Самара", "km": 360, "src": "Suntrans / Ingruz", "chk": 362, "chksrc": "GdeBenz", "note": "Значение 509 км в Википедии не подтверждается другими источниками", "start": 99, "perkm": 13.5, "incl": 1}, {"name": "Тольятти", "km": 340, "src": "Suntrans / Ingruz", "chk": 331, "chksrc": "Википедия", "note": "", "start": 89, "perkm": 12, "incl": 0}, {"name": "Ульяновск", "km": 250, "src": "Suntrans / Ingruz", "chk": 267, "chksrc": "Википедия", "note": "", "start": 89, "perkm": 13, "incl": 0}, {"name": "Саратов", "km": 710, "src": "Suntrans / Ingruz", "chk": 669, "chksrc": "Википедия", "note": "", "start": 89, "perkm": 13.5, "incl": 0}, {"name": "Волгоград", "km": 1100, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 80, "perkm": 12, "incl": 0.5}, {"name": "Ярославль", "km": 740, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 12.5, "incl": 0}, {"name": "Иваново", "km": 620, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 13, "incl": 0}, {"name": "Кострома", "km": 710, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 13, "incl": 0}, {"name": "Владимир", "km": 620, "src": "Suntrans / Ingruz", "chk": 644, "chksrc": "GdeBenz", "note": "", "start": 85, "perkm": 13.5, "incl": 0}, {"name": "Ижевск", "km": 390, "src": "Suntrans / Ingruz", "chk": 401, "chksrc": "Википедия", "note": "", "start": 95, "perkm": 15, "incl": 0}, {"name": "Киров", "km": 395, "src": "Википедия", "chk": null, "chksrc": null, "note": "", "start": 80, "perkm": 12, "incl": 0}, {"name": "Йошкар-Ола", "km": 150, "src": "Suntrans / Ingruz", "chk": 146, "chksrc": "Википедия", "note": "", "start": 75, "perkm": 14, "incl": 0}, {"name": "Чебоксары", "km": 160, "src": "Suntrans / Ingruz", "chk": 164, "chksrc": "Википедия", "note": "", "start": 79, "perkm": 12.5, "incl": 0}, {"name": "Оренбург", "km": 760, "src": "Suntrans / Ingruz", "chk": 800, "chksrc": "Википедия", "note": "", "start": 105, "perkm": 11.5, "incl": 0}, {"name": "Пенза", "km": 610, "src": "Suntrans / Ingruz", "chk": 572, "chksrc": "Википедия", "note": "", "start": 79, "perkm": 12.5, "incl": 0.5}, {"name": "Пермь", "km": 590, "src": "Suntrans / Ingruz", "chk": 682, "chksrc": "Википедия", "note": "Большое расхождение — обязательно проверить по навигатору", "start": 95, "perkm": 14, "incl": 1.5}, {"name": "Екатеринбург", "km": 950, "src": "Suntrans / Ingruz", "chk": 1060, "chksrc": "Википедия", "note": "Большое расхождение — обязательно проверить по навигатору", "start": 95, "perkm": 14, "incl": 0.5}, {"name": "Челябинск", "km": 950, "src": "Suntrans / Ingruz", "chk": 966, "chksrc": "Википедия", "note": "", "start": 80, "perkm": 12.5, "incl": 0.5}, {"name": "Новосибирск", "km": 2500, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 99, "perkm": 15, "incl": 0.7}, {"name": "Воронеж", "km": 1000, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "Тариф: посадка в авто, далее по км и минутам", "start": 90, "perkm": 14, "incl": 0}, {"name": "Рязань", "km": 910, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 100, "perkm": 14.5, "incl": 0}, {"name": "Тула", "km": 990, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 95, "perkm": 14.5, "incl": 0}, {"name": "Тверь", "km": 970, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 95, "perkm": 14, "incl": 0}, {"name": "Калуга", "km": 1000, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 85, "perkm": 12, "incl": 0}, {"name": "Ростов-на-Дону", "km": 1500, "src": "Suntrans / Ingruz", "chk": 1438, "chksrc": "Roadme", "note": "Тариф: посадка в авто, далее по км и минутам", "start": 90, "perkm": 12.5, "incl": 0}, {"name": "Краснодар", "km": 1800, "src": "Suntrans / Ingruz", "chk": null, "chksrc": null, "note": "", "start": 95, "perkm": 15, "incl": 0.9}]};
+
+function fare(d,s,k,ik){return Math.round(s+Math.max(0,d-ik)*k);}
+function calculate(v,cfg){
+  const c=cfg.cities.find(x=>x.name===v.city);
+  const km=v.ovr>0?v.ovr:(c?c.km:0);
+  const tot=km*2+v.dpt*v.pts;
+  const fKz=fare(v.dkz,cfg.kazan.start,cfg.kazan.perkm,cfg.kazan.incl);
+  const fPt=c?fare(v.dpt,c.start,c.perkm,c.incl):0;
+  const fTr=c?fare(v.dtr,c.start,c.perkm,c.incl):0;
+  const own={fuel:tot*cfg.ownKm,toll:v.toll,per:v.days*v.per*(v.emp+v.drv),idle:v.idleDays*v.idleCost*v.drv,hot:v.nights*v.hotel*(v.emp+v.drv*v.drvHotel)};
+  own.total=own.fuel+own.toll+own.per+own.idle+own.hot;
+  const hire={serv:tot*v.hKm,toll:v.toll,per:v.days*v.per*(v.emp+v.drv*v.hDrv),idle:v.idleDays*v.hIdle*v.drv,hot:v.nights*v.hotel*(v.emp+v.drv*v.hDrv)};
+  hire.total=hire.serv+hire.toll+hire.per+hire.idle+hire.hot;
+  const pub={tic:v.ticket*v.emp,dep:cfg.transfers*fKz,dst:v.pts*fPt+cfg.transfers*fTr,per:v.days*v.per*v.emp,hot:v.nights*v.hotel*v.emp};
+  pub.total=pub.tic+pub.dep+pub.dst+pub.per+pub.hot;
+  const car=v.free?own.total:hire.total;
+  const checks={cost:pub.total<=car,time:(v.tPub-v.tCar)<=1,transf:v.transf<=1,sched:v.dep&&v.arr&&v.buf&&v.ret};
+  let rec;
+  if(km===0) rec='Город не найден: выберите город или введите расстояние';
+  else if(checks.cost&&checks.time&&checks.transf&&checks.sched) rec='Общественный транспорт (расписание удобное)';
+  else rec=v.free?'Служебный автомобиль':'Наёмный автомобиль';
+  return {c,km,tot,fKz,fPt,fTr,own,hire,pub,car,checks,rec,diff:pub.total-car,dh:hire.total-own.total};
+}
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+CFG.cities.forEach(c=>{const o=document.createElement('option');o.value=o.textContent=c.name;$('city').appendChild(o)});
+$('city').value='Москва';
+$('fixTr').textContent=CFG.transfers+' + '+CFG.transfers+' (закладываются всегда)';
+$('ownKm').textContent=CFG.ownKm+' ₽ (задаётся в справочнике)';
+const ids=['ovr','emp','days','nights','pts','hotel','per','dpt','dtr','dkz','toll','drv','idleDays','free','idleCost','drvHotel','hKm','hIdle','hDrv','ticket','tCar','tPub','transf','dep','arr','buf','ret'];
+function val(){const v={city:$('city').value};ids.forEach(i=>{v[i]=parseFloat($(i).value)||0});return v}
+const rows=(a)=>'<table>'+a.map(r=>`<tr class="${r[2]||''}"><td>${r[0]}</td><td>${fmt(r[1])}</td></tr>`).join('')+'</table>';
+function render(){
+  const v=val(),r=calculate(v,CFG);
+  $('distInfo').innerHTML=r.c?`Расстояние в одну сторону: <b>${r.km} км</b> `+(v.ovr>0?'(введено вручную)':`(справочник: ${r.c.src})`)+(r.c.chk&&!v.ovr?`. Проверочное значение: ${r.c.chk} км (${r.c.chksrc})`:'')+(r.c.note&&!v.ovr?`<div class="warn">${r.c.note}</div>`:''):'Город не найден';
+  $('taxiInfo').innerHTML=`Стоимость поездки такси: Казань — <b>${fmt(r.fKz)}</b>, между точками — <b>${fmt(r.fPt)}</b>, трансфер в городе — <b>${fmt(r.fTr)}</b>. Формула: старт + (км − включено в старт) × цена за 1 км.`;
+  const recEl=$('rec');recEl.textContent=r.rec;recEl.className='rec '+(r.km===0?'bad':r.rec.startsWith('Общественный')?'pub':'car');
+  const best=r.rec.startsWith('Общественный')?'pub':(v.free?'own':'hire');
+  const op=(k,t,x)=>`<div class="opt ${best===k?'best':''}"><span>${t}</span><b>${fmt(x)}</b></div>`;
+  $('opts').innerHTML=op('own','Служебный автомобиль',r.own.total)+op('hire','Наёмный автомобиль',r.hire.total)+op('pub','Общественный транспорт с такси',r.pub.total);
+  $('diffs').innerHTML=`Общественный транспорт минус автомобиль${v.free?' (служебный)':' (наёмный)'}: <b>${r.diff<0?'−':'+'}${fmt(Math.abs(r.diff))}</b><br>Наёмный минус служебный: <b>${r.dh<0?'−':'+'}${fmt(Math.abs(r.dh))}</b>`;
+  const ch=(ok,t)=>`<div class="chk ${ok?'y':'n'}">${ok?'✔':'✖'} ${t}</div>`;
+  $('checks').innerHTML=ch(r.checks.cost,'Затраты общественным транспортом не выше автомобиля')+ch(r.checks.time,'Разница по времени «от двери до двери» не более 1 часа')+ch(r.checks.transf,'Не более одной пересадки')+ch(!!r.checks.sched,'Отправление, прибытие, запас до встречи и обратный рейс соблюдены');
+  $('detail').innerHTML='<b>Служебный автомобиль</b>'+rows([['Топливо, амортизация, обслуживание ('+r.tot+' км × '+CFG.ownKm+' ₽)',r.own.fuel],['Платные дороги',r.own.toll],['Суточные (сотрудники и водители)',r.own.per],['Простой водителя',r.own.idle],['Гостиница',r.own.hot],['Итого',r.own.total,'tot']])
+  +'<b>Наёмный автомобиль</b>'+rows([['Услуга перевозки ('+r.tot+' км × '+v.hKm+' ₽)',r.hire.serv],['Платные дороги',r.hire.toll],['Суточные',r.hire.per],['Простой (ожидание)',r.hire.idle],['Гостиница',r.hire.hot],['Итого',r.hire.total,'tot']])
+  +'<b>Общественный транспорт</b>'+rows([['Билеты',r.pub.tic],['Такси в Казани (2 поездки)',r.pub.dep],['Такси в городе командировки (точки + 2 трансфера)',r.pub.dst],['Суточные',r.pub.per],['Гостиница',r.pub.hot],['Итого',r.pub.total,'tot']]);
+}
+document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',render);e.addEventListener('change',render)});
+render();
+</script></body></html>
