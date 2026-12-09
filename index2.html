@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Калькулятор затратной ставки личного автомобиля</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f5f8;margin:0;padding:20px;color:#222}
+.card{max-width:720px;margin:auto;background:#fff;border-radius:10px;padding:24px;box-shadow:0 2px 8px #0002}
+h1{font-size:20px;margin:0 0 16px}label{display:block;margin:12px 0 4px;font-size:14px;color:#555}
+input,select{width:100%;padding:8px;font-size:16px;box-sizing:border-box;border:1px solid #bbb;border-radius:6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.res{margin-top:20px;background:#eef4ff;border-radius:8px;padding:14px}
+.res div{display:flex;justify-content:space-between;padding:5px 0;font-size:16px}
+.big{font-weight:bold;font-size:20px!important}
+details{margin-top:16px}summary{cursor:pointer;color:#245}
+table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px;font-size:14px}td input{padding:5px;font-size:14px}
+.note{font-size:12px;color:#777;margin-top:14px}
+</style></head><body><div class="card">
+<h1>Затратная ставка аренды личного автомобиля сотрудника</h1>
+<label>Зона</label>
+<select id="zone"><option value="f">Города филиалов</option><option value="m">Москва</option></select>
+<div class="row">
+<div><label>Расстояние между точками, км</label><input id="dist" type="number" min="0" step="0.5" value="7.5"></div>
+<div><label>Количество точек (визитов) в день</label><input id="pts" type="number" min="0" step="1" value="4"></div>
+</div>
+<div class="row">
+<div><label>Рабочих дней в месяц</label><input id="dm" type="number" min="0" step="0.1" value="20.6"></div>
+<div><label>Рабочих дней в год</label><input id="dy" type="number" min="0" step="1" value="247"></div>
+</div>
+<div class="res">
+<div><span>Служебный пробег в день</span><b id="kmd"></b></div>
+<div><span>Стоимость 1 км владения</span><b id="kmr"></b></div>
+<div class="big"><span>Ставка в рабочий день</span><b id="rd"></b></div>
+<div class="big"><span>Ставка в месяц</span><b id="rm"></b></div>
+<div><span>Ставка в год</span><b id="ry"></b></div>
+</div>
+<details><summary>Годовые затраты владельца и пробег (можно изменить)</summary>
+<table id="costs"></table></details>
+<p class="note">ГСМ в ставку не входит и оплачивается отдельно. Служебный пробег в день = расстояние между точками × количество точек. Стоимость 1 км = годовые затраты ÷ общий годовой пробег. Исходные суммы — допущения Приложения 1 к регламенту.</p>
+</div>
+<script>
+const D={f:{dist:7.5,items:[["Износ",120000],["ОСАГО",7244],["Транспортный налог",2750],["Плановое ТО",20000],["Шины",10000],["Шиномонтаж и хранение",3000],["Мелкий ремонт",35000]],km:25000},
+m:{dist:15,items:[["Износ",120000],["ОСАГО",9853],["Транспортный налог",3410],["Плановое ТО",30000],["Шины",10000],["Шиномонтаж и хранение",5000],["Мелкий ремонт",40000]],km:30000}};
+const $=id=>document.getElementById(id),fmt=(x,d=0)=>x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+function load(){const z=D[$('zone').value];$('dist').value=z.dist;
+$('costs').innerHTML=z.items.map((it,i)=>`<tr><td>${it[0]}, ₽/год</td><td><input type="number" class="c" value="${it[1]}"></td></tr>`).join('')+`<tr><td>Общий годовой пробег, км</td><td><input type="number" id="tkm" value="${z.km}"></td></tr>`;
+document.querySelectorAll('#costs input').forEach(e=>e.oninput=calc);calc();}
+function calc(){const dist=+$('dist').value||0,pts=+$('pts').value||0,dm=+$('dm').value||0,dy=+$('dy').value||0;
+const cost=[...document.querySelectorAll('.c')].reduce((s,e)=>s+(+e.value||0),0),tkm=+$('tkm').value||0;
+const kmd=dist*pts,kr=tkm?cost/tkm:0,rd=kmd*kr;
+$('kmd').textContent=fmt(kmd,1)+' км';$('kmr').textContent=fmt(kr,2)+' ₽/км (затраты '+fmt(cost)+' ₽)';
+$('rd').textContent=fmt(rd,2)+' ₽';$('rm').textContent='≈ '+fmt(rd*dm)+' ₽';$('ry').textContent='≈ '+fmt(rd*dy)+' ₽';}
+['dist','pts','dm','dy'].forEach(i=>$(i).oninput=calc);$('zone').onchange=load;load();
+</script></body></html>
