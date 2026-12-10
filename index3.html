@@ -20,6 +20,7 @@ td.car{min-width:110px;text-align:left;font-weight:bold;background:#fafafa;posit
 <div class="card"><h1>График занятости служебных автомобилей</h1>
 <div class="bar"><button id="prev">◀</button><b id="mon" style="min-width:150px;text-align:center"></b><button id="next">▶</button><button id="today">Текущий месяц</button><label class="note">Показывать: <select id="span"><option value="1">1 мес.</option><option value="2">2 мес.</option><option value="3">3 мес.</option><option value="4">4 мес.</option><option value="6">6 мес.</option></select></label>
 <span class="note" id="src"></span><span style="flex:1"></span><button id="tcb">Режим ТС</button></div>
+<div id="draftbar" class="hide" style="background:#fff3cd;border:1px solid #e0c36a;border-radius:6px;padding:8px;margin-bottom:8px;font-size:13px">На этом устройстве есть <b>несохранённые правки</b> — другие пользователи их не видят. ТС: режим ТС → «Скачать poezdki.json» и замените файл в репозитории. <button id="d_reset">Сбросить правки</button></div>
 <div class="leg"><span style="background:#9DC3E6">занят</span><span style="background:#FFE699">внеплановая</span><span style="background:#FF7C80">конфликт</span><span style="background:#e4e4e4">выходной</span><span style="background:#ffd8b0">выбрано</span></div><p class="note" style="margin:6px 0">Чтобы создать поездку: наведите на свободный день нужного автомобиля, зажмите левую кнопку мыши, протяните до последнего дня и отпустите — откроется окно заявки. Клик по занятой ячейке показывает детали.</p>
 <div class="wrap"><table id="grid"></table></div><div id="info"></div></div>
 <div class="card"><h2>Поездки месяца</h2><div class="wrap"><table class="lst" id="lst"></table></div>
@@ -93,7 +94,7 @@ function dragInfo(){const r=rng();let n=0;for(let d=r[0];;d=nextDay(d)){n++;if(d
 function dragMove(c){if(!drag||!c||c.dataset.c!==drag.car)return;const ds=c.dataset.d;let b=drag.a;
 if(ds>drag.a){for(let d=drag.a;d<ds;){d=nextDay(d);if(on(drag.car,d).length)break;b=d}}
 else if(ds<drag.a){for(let d=drag.a;d>ds;){d=prevDay(d);if(on(drag.car,d).length)break;b=d}}
-if(b!==drag.b){drag.b=b;dragInfo();markPick();svRender()}}
+if(b!==drag.b){drag.b=b;dragInfo();markPick()}}
 function dragEnd(){if(!drag)return;const r=rng(),car=drag.car;held={car:car,a:r[0],b:r[1]};drag=null;markPick();$('info').textContent='';openModal(car,r[0],r[1])}
 function dragCancel(){drag=null;held=null;markPick();$('info').textContent=''}
 let mctx=null;
@@ -143,7 +144,7 @@ const L=D.trips.filter(t=>t.end>=ms&&t.start<=me).sort((a,b)=>a.start.localeComp
 $('lst').innerHTML='<tr><th>Даты</th><th>Автомобиль</th><th>Водитель</th><th>Сотрудник</th><th>Подразделение</th><th>Город / клиент</th><th>Статус</th><th>Тип</th><th></th><th class="tcc"></th></tr>'+L.map(t=>{const cf=act(t)&&D.trips.some(o=>o!==t&&act(o)&&o.car===t.car&&o.start<=t.end&&o.end>=t.start);return `<tr><td>${t.start.split('-').reverse().join('.')}–${t.end.split('-').reverse().join('.')}</td><td>${esc(t.car)}${cf?' <span class="ov">конфликт</span>':''}</td><td>${esc(drvOf(t))}</td><td>${esc(t.employee)}</td><td>${esc(t.dept)}</td><td>${esc(t.route)}</td><td>${esc(t.status)}</td><td>${kind(t)}</td><td><button data-hist="${t.id}" title="История">🕘</button></td><td class="tcc">${tc?`<button data-edit="${t.id}" title="Редактировать">✎</button> <button data-del="${t.id}" title="Удалить">✕</button>`:''}</td></tr>`}).join('');
 document.querySelectorAll('.tcc').forEach(e=>e.style.display=tc?'':'none');
 $('cars').innerHTML='<tr><th>Автомобиль</th><th>Модель</th><th>Гос. номер</th><th>Город</th><th>Водитель</th><th class="tcc"></th></tr>'+D.cars.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.model)}</td><td>${esc(c.plate)}</td><td>${esc(c.city)}</td><td>${esc(c.driver)}</td><td class="tcc">${tc?`<button data-editc="${esc(c.id)}" title="Редактировать">✎</button> <button data-delc="${esc(c.id)}">✕</button>`:''}</td></tr>`).join('');
-document.querySelectorAll('.tcc').forEach(e=>e.style.display=tc?'':'none');document.querySelector('.tcc2').classList.toggle('hide',!tc);markPick()}
+document.querySelectorAll('.tcc').forEach(e=>e.style.display=tc?'':'none');document.querySelector('.tcc2').classList.toggle('hide',!tc);markPick();svRender();saveDraft()}
 let tc=false;try{tc=sessionStorage.getItem('tc')==='1'}catch(e){}
 $('span').onchange=()=>{span=+$('span').value;render()};
 $('prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};$('next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
@@ -197,5 +198,10 @@ document.addEventListener('click',e=>{const d1=e.target.dataset;if(!tc&&(d1.edit
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='poezdki.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(s=>{D=JSON.parse(s);init();render()})};
 function init(){}
-fetch('poezdki.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{D=j;$('src').textContent='данные: poezdki.json'}).catch(()=>{$('src').textContent='файл poezdki.json не найден'}).finally(()=>{init();render();if(tc)setTC(true)});
+const hash=s=>{let a=3735928559,b=1103547991;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return (a>>>0).toString(16)+(b>>>0).toString(16)};
+let BASE='',BASEH='',loaded=false;
+function saveDraft(){if(!loaded)return;try{const cur_=JSON.stringify(D);if(cur_===BASE){localStorage.removeItem('grafik_draft')}else{localStorage.setItem('grafik_draft',JSON.stringify({base:BASEH,data:D}))}}catch(e){}$('draftbar').classList.toggle('hide',!(loaded&&JSON.stringify(D)!==BASE))}
+$('d_reset').onclick=()=>{if(confirm('Отменить все несохранённые правки на этом устройстве и вернуть данные из poezdki.json?')){try{localStorage.removeItem('grafik_draft')}catch(e){}location.reload()}};
+fetch('poezdki.json',{cache:'no-store'}).then(r=>r.text()).then(tx=>{const j=JSON.parse(tx);D=j;BASE=JSON.stringify(j);BASEH=hash(tx);$('src').textContent='данные: poezdki.json';
+try{const dr=JSON.parse(localStorage.getItem('grafik_draft')||'null');if(dr&&dr.base===BASEH&&dr.data){D=dr.data}else if(dr){localStorage.removeItem('grafik_draft')}}catch(e){}loaded=true}).catch(()=>{$('src').textContent='файл poezdki.json не найден'}).finally(()=>{init();render();if(tc)setTC(true)});
 </script></body></html>
