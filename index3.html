@@ -20,7 +20,7 @@ td.car{min-width:110px;text-align:left;font-weight:bold;background:#fafafa;posit
 <div class="card"><h1>График занятости служебных автомобилей</h1>
 <div class="bar"><button id="prev">◀</button><b id="mon" style="min-width:150px;text-align:center"></b><button id="next">▶</button><button id="today">Текущий месяц</button><label class="note">Показывать: <select id="span"><option value="1">1 мес.</option><option value="2">2 мес.</option><option value="3">3 мес.</option><option value="4">4 мес.</option><option value="6">6 мес.</option></select></label>
 <span class="note" id="src"></span><span style="flex:1"></span><button id="tcb">Режим ТС</button></div>
-<div id="draftbar" class="hide" style="background:#fff3cd;border:1px solid #e0c36a;border-radius:6px;padding:8px;margin-bottom:8px;font-size:13px">На этом устройстве есть <b>несохранённые правки</b> — другие пользователи их не видят. ТС: режим ТС → «Скачать poezdki.json» и замените файл в репозитории. <button id="d_reset">Сбросить правки</button></div>
+<div id="errbar" class="hide" style="background:#fde2e2;border:1px solid #e08080;border-radius:6px;padding:8px;margin-bottom:8px;font-size:13px"><span id="err_t"></span></div>
 <div class="leg"><span style="background:#9DC3E6">занят</span><span style="background:#FFE699">внеплановая</span><span style="background:#FF7C80">конфликт</span><span style="background:#e4e4e4">выходной</span><span style="background:#ffd8b0">выбрано</span></div><p class="note" style="margin:6px 0">Чтобы создать поездку: наведите на свободный день нужного автомобиля, зажмите левую кнопку мыши, протяните до последнего дня и отпустите — откроется окно заявки. Клик по занятой ячейке показывает детали.</p>
 <div class="wrap"><table id="grid"></table></div><div id="info"></div></div>
 <div class="card"><h2>Поездки месяца</h2><div class="wrap"><table class="lst" id="lst"></table></div>
@@ -34,9 +34,9 @@ td.car{min-width:110px;text-align:left;font-weight:bold;background:#fafafa;posit
 <div class="wrap"><table class="lst" id="sv_t"></table></div>
 <div class="bar" style="margin-top:8px"><button id="sv_csv">Скачать сводку (CSV для Excel)</button></div>
 <p class="note">Считаются поездки месяца, выбранного на графике (по дате начала), кроме отменённых. Плановая — заявка подана не позднее чем за 7 дней до начала месяца поездки. Дни занятости — сумма дней поездок.</p>
-<h2 style="margin-top:18px">Файл данных</h2>
-<div class="bar"><button id="exp">Скачать poezdki.json</button><label class="note">Загрузить файл: <input type="file" id="imp" accept=".json"></label></div>
-<p class="note">Страница статическая: правки видны только на этом устройстве, пока вы не скачаете poezdki.json и не замените им файл в репозитории (Add file → Upload files). После этого график обновится у всех. В режиме ТС также доступны удаление поездок, статусы и редактирование справочника автомобилей.</p></div>
+<h2 style="margin-top:18px">Резервная копия</h2>
+<div class="bar"><button id="exp">Скачать резервную копию (JSON)</button></div>
+<p class="note">Данные хранятся в общей базе и обновляются у всех автоматически, каждые 10 секунд. Заявки может править и удалять только их автор (в том же браузере) и ТС.</p></div>
 
 <div id="mdl" class="ovl hide"><div class="box"><h2>Новая поездка</h2><div id="m_info" class="note"></div>
 <label>Начало *</label><input type="date" id="m_st"><label>Окончание * (можно изменить)</label><input type="date" id="m_en"><label>Сотрудник *</label><input id="m_emp" placeholder="Фамилия И.">
@@ -58,6 +58,22 @@ td.car{min-width:110px;text-align:left;font-weight:bold;background:#fafafa;posit
 <script>
 const CAT={"Lada": ["Granta", "Vesta", "Niva Legend", "Niva Travel", "Largus", "Iskra", "XRAY", "Priora", "Kalina"], "UAZ": ["Patriot", "Hunter", "Pickup", "Profi", "Буханка (452)"], "GAZ": ["Газель Next", "Газель NN", "Соболь NN", "Валдай"], "Toyota": ["Camry", "Corolla", "RAV4", "Land Cruiser Prado", "Land Cruiser 200", "Land Cruiser 300", "Highlander", "Hilux", "Fortuner", "Alphard", "Yaris", "Avensis", "C-HR", "Hiace"], "Lexus": ["RX", "NX", "ES", "LX", "GX", "UX", "IS"], "Kia": ["Rio", "Ceed", "Sportage", "Sorento", "Seltos", "K5", "Cerato", "Optima", "Carnival", "Soul", "Picanto", "Stinger"], "Hyundai": ["Solaris", "Creta", "Tucson", "Santa Fe", "Elantra", "Sonata", "Palisade", "i30", "Staria", "Starex", "Accent"], "Genesis": ["G70", "G80", "G90", "GV70", "GV80"], "Skoda": ["Octavia", "Rapid", "Superb", "Kodiaq", "Karoq", "Fabia", "Kamiq", "Yeti"], "Volkswagen": ["Polo", "Tiguan", "Passat", "Jetta", "Golf", "Touareg", "Caddy", "Transporter", "Multivan", "Caravelle", "Crafter", "Amarok", "Teramont"], "Audi": ["A3", "A4", "A6", "A8", "Q3", "Q5", "Q7", "Q8", "e-tron"], "BMW": ["3 Series", "5 Series", "7 Series", "X1", "X3", "X5", "X6", "X7", "1 Series"], "Mercedes-Benz": ["C-Class", "E-Class", "S-Class", "GLC", "GLE", "GLS", "G-Class", "Sprinter", "Vito", "V-Class", "A-Class"], "Renault": ["Logan", "Duster", "Sandero", "Kaptur", "Arkana", "Megane", "Fluence", "Master", "Trafic", "Koleos"], "Nissan": ["Qashqai", "X-Trail", "Almera", "Terrano", "Murano", "Teana", "Juke", "Patrol", "Pathfinder", "Leaf", "Navara"], "Mitsubishi": ["Outlander", "ASX", "Pajero Sport", "Pajero", "L200", "Lancer", "Eclipse Cross"], "Mazda": ["Mazda3", "Mazda6", "CX-5", "CX-9", "CX-30", "CX-7"], "Honda": ["Civic", "Accord", "CR-V", "HR-V", "Pilot", "Fit"], "Subaru": ["Forester", "Outback", "XV", "Impreza", "Legacy"], "Suzuki": ["Vitara", "SX4", "Jimny", "Swift", "Grand Vitara"], "Ford": ["Focus", "Mondeo", "Kuga", "Fiesta", "Explorer", "Transit", "Ranger", "EcoSport"], "Chevrolet": ["Niva", "Cruze", "Aveo", "Lacetti", "Captiva", "Tahoe", "Spark", "Cobalt"], "Opel": ["Astra", "Corsa", "Insignia", "Mokka", "Zafira", "Vivaro"], "Peugeot": ["208", "308", "3008", "5008", "Partner", "Boxer", "Expert"], "Citroen": ["C3", "C4", "C5 Aircross", "Berlingo", "Jumper", "Jumpy"], "Fiat": ["Ducato", "Doblo", "500", "Panda"], "Volvo": ["XC60", "XC90", "XC40", "S60", "S90", "V60"], "Land Rover": ["Range Rover", "Range Rover Sport", "Evoque", "Discovery", "Defender", "Velar"], "Porsche": ["Cayenne", "Macan", "Panamera", "911"], "Jeep": ["Wrangler", "Grand Cherokee", "Compass", "Renegade"], "Tesla": ["Model 3", "Model S", "Model X", "Model Y"], "Haval": ["Jolion", "F7", "F7x", "H9", "Dargo", "H6", "M6", "H3", "Haval F7"], "Chery": ["Tiggo 4", "Tiggo 7 Pro", "Tiggo 8 Pro", "Tiggo 9", "Arrizo 8", "Bonus"], "Exeed": ["LX", "TXL", "VX", "RX"], "Omoda": ["C5", "S5", "C7"], "Jaecoo": ["J7", "J8"], "Tenet": ["T4", "T7", "T8"], "Geely": ["Coolray", "Atlas", "Atlas Pro", "Monjaro", "Tugella", "Emgrand", "Okavango"], "Changan": ["CS35 Plus", "CS55 Plus", "CS75 Plus", "UNI-K", "UNI-V", "UNI-T", "Hunter"], "BYD": ["Han", "Tang", "Song Plus", "Seal", "Atto 3", "Dolphin"], "Great Wall": ["Poer", "Wingle 7", "Hover H5"], "Tank": ["300", "500"], "JAC": ["JS4", "S3", "T6", "T8", "Sunray"], "FAW": ["Bestune T77", "Bestune T99", "Besturn B70"], "SsangYong": ["Kyron", "Rexton", "Actyon", "Tivoli", "Korando"], "Datsun": ["on-Do", "mi-Do"], "Dacia": ["Duster", "Logan", "Sandero"], "SEAT": ["Leon", "Ibiza", "Ateca", "Arona"], "Cupra": ["Formentor", "Leon", "Born"], "Mini": ["Cooper", "Countryman", "Clubman"], "Lincoln": ["Navigator", "Aviator"], "Infiniti": ["QX50", "QX60", "QX80", "Q50"], "Acura": ["MDX", "RDX"], "Cadillac": ["Escalade", "XT5", "CT6"], "Dodge": ["Ram", "Journey", "Caravan"], "RAM": ["1500", "2500", "3500"], "Isuzu": ["D-Max", "NPR"], "Iveco": ["Daily", "Stralis"], "MAN": ["TGE", "TGL"], "Hongqi": ["H5", "H9", "HS5", "E-HS9"], "Zeekr": ["001", "X", "7X"], "Li Auto": ["L9", "L7", "L6"], "Voyah": ["Free", "Dream"], "Kaiyi": ["X3 Pro", "E5"], "Solaris": ["Solaris (авто)"], "Другая марка": ["Другая модель"]};
 const CITIES=["Москва", "Санкт-Петербург", "Новосибирск", "Екатеринбург", "Казань", "Нижний Новгород", "Красноярск", "Челябинск", "Самара", "Уфа", "Ростов-на-Дону", "Краснодар", "Омск", "Воронеж", "Пермь", "Волгоград", "Саратов", "Тюмень", "Тольятти", "Ижевск", "Барнаул", "Ульяновск", "Иркутск", "Хабаровск", "Ярославль", "Владивосток", "Махачкала", "Томск", "Оренбург", "Кемерово", "Новокузнецк", "Рязань", "Астрахань", "Набережные Челны", "Пенза", "Киров", "Липецк", "Чебоксары", "Калининград", "Тула", "Курск", "Севастополь", "Сочи", "Ставрополь", "Улан-Удэ", "Тверь", "Магнитогорск", "Иваново", "Брянск", "Белгород", "Сургут", "Владимир", "Нижний Тагил", "Архангельск", "Чита", "Симферополь", "Калуга", "Смоленск", "Волжский", "Якутск", "Саранск", "Череповец", "Курган", "Вологда", "Орёл", "Владикавказ", "Подольск", "Грозный", "Мурманск", "Тамбов", "Петрозаводск", "Стерлитамак", "Нижневартовск", "Кострома", "Новороссийск", "Йошкар-Ола", "Химки", "Таганрог", "Комсомольск-на-Амуре", "Сыктывкар", "Нальчик", "Нижнекамск", "Шахты", "Дзержинск", "Энгельс", "Орск", "Благовещенск", "Королёв", "Братск", "Великий Новгород", "Мытищи", "Старый Оскол", "Ангарск", "Псков", "Люберцы", "Южно-Сахалинск", "Бийск", "Прокопьевск", "Армавир", "Балашиха", "Рыбинск", "Абакан", "Северодвинск", "Петропавловск-Камчатский", "Норильск", "Сызрань", "Волгодонск", "Каменск-Уральский", "Златоуст", "Уссурийск", "Электросталь", "Салават", "Миасс", "Керчь", "Копейск", "Пятигорск", "Рубцовск", "Находка", "Хасавюрт", "Березники", "Коломна", "Одинцово", "Домодедово", "Ковров", "Нефтекамск", "Назрань", "Кисловодск", "Батайск", "Новочеркасск", "Нерюнгри", "Щёлково", "Новомосковск", "Первоуральск", "Орехово-Зуево", "Дербент", "Невинномысск", "Каспийск", "Ессентуки", "Обнинск", "Серпухов", "Альметьевск", "Раменское", "Новочебоксарск", "Жуковский", "Сергиев Посад", "Ноябрьск", "Артём", "Елец", "Октябрьский", "Новый Уренгой", "Евпатория", "Кызыл", "Ханты-Мансийск", "Лабытнанги", "Пушкино", "Реутов", "Зеленодольск", "Бугульма", "Лениногорск", "Елабуга", "Чистополь", "Бузулук", "Анапа", "Геленджик", "Майкоп", "Элиста", "Горно-Алтайск", "Магадан", "Салехард", "Биробиджан", "Анадырь", "Нарьян-Мар"];
+const SB_URL='https://duosnwnrwozeebgdntqs.supabase.co';
+const SB_KEY='sb_publishable_RAR03dtYuReW8NTWKKySGQ_bw6OmzEa';
+const sbOk=()=>SB_URL.indexOf('https://')===0&&SB_KEY.length>20;
+const sbBase=()=>SB_URL.replace(/\/+$/,'')+'/rest/v1/';
+function sbHead(){const x={apikey:SB_KEY,'Content-Type':'application/json'};if(SB_KEY.indexOf('sb_')!==0)x.Authorization='Bearer '+SB_KEY;return x}
+async function sbGet(path){let all=[],off=0;for(;;){const r=await fetch(sbBase()+path+'&limit=1000&offset='+off,{headers:sbHead(),cache:'no-store'});if(!r.ok)throw new Error('ошибка загрузки ('+r.status+')');const j=await r.json();all=all.concat(j);if(j.length<1000)break;off+=1000}return all}
+async function rpc(name,args){const r=await fetch(sbBase()+'rpc/'+name,{method:'POST',headers:sbHead(),body:JSON.stringify(args)});let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('ошибка сервера ('+r.status+')'));return j}
+async function load(){const q=await Promise.all([sbGet('cars?select=id,model,plate,city,driver&order=created_at.asc,id.asc'),sbGet('trips?select=id,submitted,employee,dept,start_date,end_date,car,driver,route,status,history&order=start_date.asc,id.asc')]);
+D={cars:q[0],trips:q[1].map(r=>({id:r.id,submitted:r.submitted,employee:r.employee,dept:r.dept,start:r.start_date,end:r.end_date,car:r.car,driver:r.driver,route:r.route,status:r.status,history:r.history||[]}))}}
+let TOK={};try{TOK=JSON.parse(localStorage.getItem('grafik_tok')||'{}')}catch(e){}
+const saveTok=()=>{try{localStorage.setItem('grafik_tok',JSON.stringify(TOK))}catch(e){}};
+const newTok=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join('')};
+const mine=t=>!!TOK[t.id];const canEdit=t=>tc||mine(t);
+const PW=()=>{try{return sessionStorage.getItem('tcpw')||''}catch(e){return ''}};
+let lastSig='';
+async function refresh(){await load();lastSig=JSON.stringify(D);render()}
 const DEPS=["Продажи","Сервисная служба","Маркетинг","Бренд-менеджмент","Лекторы / гости","Другое"];
 const $=i=>document.getElementById(i);let D={cars:[],trips:[]},cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -113,7 +129,7 @@ function openEdit(id){const t=D.trips.find(x=>String(x.id)===String(id));if(!t)r
 $('e_hint').textContent='Заявка от '+fd(t.submitted||t.start)+'. Изменения попадут в историю.';
 $('e_dep').innerHTML=DEPS.map(d=>`<option${d===t.dept?' selected':''}>${d}</option>`).join('')+(DEPS.includes(t.dept)?'':`<option selected>${esc(t.dept)}</option>`);
 $('e_car').innerHTML=D.cars.map(x=>`<option${x.id===t.car?' selected':''}>${esc(x.id)}</option>`).join('');
-$('e_car').value=t.car;$('e_emp').value=t.employee;$('e_city').value=c;$('e_cl').value=cl;$('e_st').value=t.start;$('e_en').value=t.end;$('e_stat').value=t.status;
+$('e_car').value=t.car;$('e_emp').value=t.employee;$('e_city').value=c;$('e_cl').value=cl;$('e_stat').disabled=!tc;$('e_st').value=t.start;$('e_en').value=t.end;$('e_stat').value=t.status;
 fillDrv('e_drv',t.start,t.end,t.car,true);$('e_drv').value=drvOf(t)||'';$('emod').classList.remove('hide')}
 function closeEdit(){$('emod').classList.add('hide');editT=null;exTrip=null}
 function openCarEdit(id){const c=D.cars.find(x=>x.id===id);if(!c)return;editC=id;const br=Object.keys(CAT).filter(b=>(c.model||'').startsWith(b+' ')).sort((a,b)=>b.length-a.length)[0]||'';
@@ -141,11 +157,11 @@ h+=`<td class="${cl}" data-c="${esc(c.id)}" data-d="${ds}" title="${tx}">${tt}</
 $('grid').innerHTML=h;
 const ms=iso(cur),me=iso(new Date(cur.getFullYear(),cur.getMonth()+span,0));
 const L=D.trips.filter(t=>t.end>=ms&&t.start<=me).sort((a,b)=>a.start.localeCompare(b.start));
-$('lst').innerHTML='<tr><th>Даты</th><th>Автомобиль</th><th>Водитель</th><th>Сотрудник</th><th>Подразделение</th><th>Город / клиент</th><th>Статус</th><th>Тип</th><th></th><th class="tcc"></th></tr>'+L.map(t=>{const cf=act(t)&&D.trips.some(o=>o!==t&&act(o)&&o.car===t.car&&o.start<=t.end&&o.end>=t.start);return `<tr><td>${t.start.split('-').reverse().join('.')}–${t.end.split('-').reverse().join('.')}</td><td>${esc(t.car)}${cf?' <span class="ov">конфликт</span>':''}</td><td>${esc(drvOf(t))}</td><td>${esc(t.employee)}</td><td>${esc(t.dept)}</td><td>${esc(t.route)}</td><td>${esc(t.status)}</td><td>${kind(t)}</td><td><button data-hist="${t.id}" title="История">🕘</button></td><td class="tcc">${tc?`<button data-edit="${t.id}" title="Редактировать">✎</button> <button data-del="${t.id}" title="Удалить">✕</button>`:''}</td></tr>`}).join('');
+$('lst').innerHTML='<tr><th>Даты</th><th>Автомобиль</th><th>Водитель</th><th>Сотрудник</th><th>Подразделение</th><th>Город / клиент</th><th>Статус</th><th>Тип</th><th></th><th></th></tr>'+L.map(t=>{const cf=act(t)&&D.trips.some(o=>o!==t&&act(o)&&o.car===t.car&&o.start<=t.end&&o.end>=t.start);return `<tr><td>${t.start.split('-').reverse().join('.')}–${t.end.split('-').reverse().join('.')}</td><td>${esc(t.car)}${cf?' <span class="ov">конфликт</span>':''}</td><td>${esc(drvOf(t))}</td><td>${esc(t.employee)}</td><td>${esc(t.dept)}</td><td>${esc(t.route)}</td><td>${esc(t.status)}</td><td>${kind(t)}</td><td><button data-hist="${t.id}" title="История">🕘</button></td><td>${canEdit(t)?`<button data-edit="${t.id}" title="Редактировать">✎</button> <button data-del="${t.id}" title="Удалить">✕</button>`:''}</td></tr>`}).join('');
 document.querySelectorAll('.tcc').forEach(e=>e.style.display=tc?'':'none');
 $('cars').innerHTML='<tr><th>Автомобиль</th><th>Модель</th><th>Гос. номер</th><th>Город</th><th>Водитель</th><th class="tcc"></th></tr>'+D.cars.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.model)}</td><td>${esc(c.plate)}</td><td>${esc(c.city)}</td><td>${esc(c.driver)}</td><td class="tcc">${tc?`<button data-editc="${esc(c.id)}" title="Редактировать">✎</button> <button data-delc="${esc(c.id)}">✕</button>`:''}</td></tr>`).join('');
-document.querySelectorAll('.tcc').forEach(e=>e.style.display=tc?'':'none');document.querySelector('.tcc2').classList.toggle('hide',!tc);markPick();svRender();saveDraft()}
-let tc=false;try{tc=sessionStorage.getItem('tc')==='1'}catch(e){}
+document.querySelectorAll('.tcc').forEach(e=>e.style.display=tc?'':'none');document.querySelector('.tcc2').classList.toggle('hide',!tc);markPick();svRender()}
+let tc=false;try{tc=!!sessionStorage.getItem('tcpw')}catch(e){}
 $('span').onchange=()=>{span=+$('span').value;render()};
 $('prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};$('next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
 $('today').onclick=()=>{const n=new Date();cur=new Date(n.getFullYear(),n.getMonth(),1);render()};
@@ -162,10 +178,8 @@ $('e_car').onchange=()=>fillDrv('e_drv',$('e_st').value,$('e_en').value,$('e_car
 $('e_ok').onclick=()=>{const t=editT;if(!t)return;const n={employee:$('e_emp').value.trim(),dept:$('e_dep').value,start:$('e_st').value,end:$('e_en').value,car:$('e_car').value,driver:$('e_drv').value,status:$('e_stat').value},city=$('e_city').value.trim(),cl=$('e_cl').value.trim();n.route=city+(cl?', '+cl:'');
 if(!n.employee||!n.dept||!city||!n.start||!n.end){alert('Заполните обязательные поля');return}if(n.end<n.start){alert('Окончание раньше начала');return}
 if(n.driver&&drvBusy(n.driver,n.start,n.end,t)){alert('Водитель занят на эти даты');return}
-if(n.status!=='Отменена'&&D.trips.some(o=>o!==t&&act(o)&&o.car===n.car&&o.start<=n.end&&o.end>=n.start)&&!confirm('Автомобиль уже занят на эти даты. Всё равно сохранить?'))return;
-const L={employee:'сотрудник',dept:'подразделение',start:'начало',end:'окончание',car:'автомобиль',driver:'водитель',route:'город/клиент',status:'статус'},ch=[];
-Object.keys(L).forEach(k=>{const o=k==='driver'?drvOf(t):(t[k]||'');if(o!==n[k])ch.push(L[k]+': '+(k==='start'||k==='end'?fd(o):(o||'—'))+' → '+(k==='start'||k==='end'?fd(n[k]):(n[k]||'—')))});
-if(!ch.length){closeEdit();return}Object.assign(t,n);hist(t,'Изменена','ТС',ch.join('; '));closeEdit();render()};
+if(n.status!=='Отменена'&&D.trips.some(o=>o!==t&&act(o)&&o.car===n.car&&o.start<=n.end&&o.end>=n.start)){alert('Автомобиль занят на эти даты');return}
+(async()=>{try{await rpc('edit_trip',{p_id:t.id,p_token:TOK[t.id]||'',p_pw:PW(),p:{employee:n.employee,dept:n.dept,start:n.start,end:n.end,car:n.car,driver:n.driver,route:n.route,status:n.status}});closeEdit();await refresh()}catch(err){alert(err.message)}})()};
 $('m_cancel').onclick=closeModal;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(mctx)closeModal();closeEdit();$('pmod').classList.add('hide');$('hmod').classList.add('hide');dragCancel()}});
 ['m_st','m_en'].forEach(i=>$(i).onchange=()=>fillDrv('m_drv',$('m_st').value,$('m_en').value,mctx.car,false));
@@ -174,15 +188,12 @@ if(!emp||!dep||!city||!s||!en){alert('Заполните обязательны�
 if(en<s){alert('Окончание раньше начала');return}
 if(D.trips.some(o=>act(o)&&o.car===mctx.car&&o.start<=en&&o.end>=s)){alert('Автомобиль занят в выбранные даты. Измените период.');return}
 const drv=$('m_drv').value;if(drv&&drvBusy(drv,s,en)){alert('Водитель занят на эти даты');return}
-const car=mctx.car;D.trips.push({history:[{at:nowS(),action:'Создана выбором на графике',by:emp,note:car+', '+fd(s)+'–'+fd(en)}],id:Date.now(),submitted:iso(new Date()),employee:emp,dept:dep,start:s,end:en,car:car,driver:drv,route:city+($('m_cl').value.trim()?', '+$('m_cl').value.trim():''),status:'Заявка'});closeModal();render()};
-const TCH='68983c67cc7a2c0dc5a9426204eb3ce72bcc791c8ae212973e9a2523f066960d';
-async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function setTC(v){tc=v;try{sessionStorage.setItem('tc',v?'1':'')}catch(e){}$('tc').classList.toggle('hide',!tc);$('tcb').textContent=tc?'Выйти из режима ТС':'Режим ТС';render()}
+const car=mctx.car,tk=newTok(),rt=city+($('m_cl').value.trim()?', '+$('m_cl').value.trim():'');(async()=>{try{const id=await rpc('create_trip',{p_token:tk,p:{employee:emp,dept:dep,start:s,end:en,car:car,driver:drv,route:rt}});TOK[id]=tk;saveTok();closeModal();await refresh()}catch(err){alert(err.message)}})()};
+function setTC(v){tc=v;if(!v){try{sessionStorage.removeItem('tcpw')}catch(e){}}$('tc').classList.toggle('hide',!tc);$('tcb').textContent=tc?'Выйти из режима ТС':'Режим ТС';render()}
 $('tcb').onclick=()=>{if(tc){setTC(false);return}$('p_in').value='';$('p_err').textContent='';$('pmod').classList.remove('hide');$('p_in').focus()};
 $('p_cancel').onclick=()=>$('pmod').classList.add('hide');
 $('p_in').onkeydown=e=>{if(e.key==='Enter')$('p_ok').onclick()};
-$('p_ok').onclick=async()=>{if(!(window.crypto&&crypto.subtle)){$('p_err').textContent='Откройте страницу по защищённой ссылке (https).';return}
-if(await sha('grafik-avto:'+$('p_in').value)===TCH){$('pmod').classList.add('hide');setTC(true)}else{$('p_err').textContent='Неверный пароль';$('p_in').value=''}};
+$('p_ok').onclick=async()=>{const pw=$('p_in').value;try{const ok=await rpc('ts_ok',{p_pw:pw});if(ok===true){try{sessionStorage.setItem('tcpw',pw)}catch(e){}$('pmod').classList.add('hide');setTC(true)}else{$('p_err').textContent='Неверный пароль';$('p_in').value=''}}catch(e){$('p_err').textContent=e.message}};
 $('dl_city').innerHTML=CITIES.slice().sort((a,b)=>a.localeCompare(b,'ru')).map(c=>`<option value="${c}">`).join('');
 $('dl_br').innerHTML=Object.keys(CAT).sort().map(b=>`<option value="${b}">`).join('');
 $('c_br').oninput=()=>{const m=CAT[$('c_br').value]||[];$('dl_mod').innerHTML=m.map(x=>`<option value="${x}">`).join('')};
@@ -190,18 +201,22 @@ $('c_add').onclick=()=>{const br=$('c_br').value.trim(),md=$('c_mod').value.trim
 if(!okPlate(pl)){alert('Гос. номер должен соответствовать стандарту РФ: буква, три цифры, две буквы и код региона (2–3 цифры). Используются только буквы А В Е К М Н О Р С Т У Х. Пример: А123ВС 116');return}
 const pf=fmtPlate(pl);if(D.cars.some(c=>c.plate===pf&&c.id!==editC)){alert('Автомобиль с таким номером уже есть');return}
 let id=$('c_id').value.trim()||(br+' '+md+' '+pf);if(D.cars.some(c=>c.id===id&&c.id!==editC)){alert('Автомобиль с таким названием уже есть: добавьте гос. номер или своё название');return}
-if(!editC){D.cars.push({id:id,model:br+' '+md,plate:pf,city:$('c_city').value.trim(),driver:$('c_drv').value.trim()})}
-else{const c=D.cars.find(x=>x.id===editC),old=c.id;c.id=id;c.model=br+' '+md;c.plate=pf;c.city=$('c_city').value.trim();c.driver=$('c_drv').value.trim();if(old!==id)D.trips.forEach(t=>{if(t.car===old)t.car=id})}
-resetCarForm();init();render()};
+const pc={id:id,model:br+' '+md,plate:pf,city:$('c_city').value.trim(),driver:$('c_drv').value.trim()};
+rpc('car_save',{p_pw:PW(),p_old:editC||'',p:pc}).then(()=>{resetCarForm();return refresh()}).catch(err=>alert(err.message))};
 $('c_cancel').onclick=resetCarForm;
-document.addEventListener('click',e=>{const d1=e.target.dataset;if(!tc&&(d1.edit||d1.editc||d1.del||d1.delc))return;if(d1.hist){showHist(d1.hist);return}if(d1.edit){openEdit(d1.edit);return}if(d1.editc){openCarEdit(d1.editc);return}const dc=e.target.dataset.delc;if(dc&&confirm('Удалить автомобиль '+dc+' из справочника? Поездки с ним останутся в журнале.')){D.cars=D.cars.filter(c=>c.id!==dc);init();render();return}const x=e.target.dataset.del;if(x&&confirm('Удалить поездку?')){{const dt=D.trips.find(t=>String(t.id)===x);if(dt){hist(dt,'Удалена','ТС','');(D.deleted=D.deleted||[]).push(dt)}}D.trips=D.trips.filter(t=>String(t.id)!==x);render()}});
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='poezdki.json';a.click()};
-$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(s=>{D=JSON.parse(s);init();render()})};
+document.addEventListener('click',e=>{const d1=e.target.dataset;
+if((d1.editc||d1.delc)&&!tc)return;
+const tr=id=>D.trips.find(t=>String(t.id)===String(id));
+if(d1.edit||d1.del){const tt=tr(d1.edit||d1.del);if(!tt||!canEdit(tt))return}
+if(d1.hist){showHist(d1.hist);return}if(d1.edit){openEdit(d1.edit);return}if(d1.editc){openCarEdit(d1.editc);return}
+if(d1.delc&&confirm('Удалить автомобиль '+d1.delc+' из справочника? Поездки с ним останутся в журнале.')){rpc('car_delete',{p_pw:PW(),p_id:d1.delc}).then(refresh).catch(err=>alert(err.message));return}
+if(d1.del&&confirm('Удалить заявку?')){rpc('delete_trip',{p_id:+d1.del,p_token:TOK[d1.del]||'',p_pw:PW()}).then(refresh).catch(err=>alert(err.message))}});
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='grafik_backup_'+iso(new Date())+'.json';a.click()};
 function init(){}
-const hash=s=>{let a=3735928559,b=1103547991;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return (a>>>0).toString(16)+(b>>>0).toString(16)};
-let BASE='',BASEH='',loaded=false;
-function saveDraft(){if(!loaded)return;try{const cur_=JSON.stringify(D);if(cur_===BASE){localStorage.removeItem('grafik_draft')}else{localStorage.setItem('grafik_draft',JSON.stringify({base:BASEH,data:D}))}}catch(e){}$('draftbar').classList.toggle('hide',!(loaded&&JSON.stringify(D)!==BASE))}
-$('d_reset').onclick=()=>{if(confirm('Отменить все несохранённые правки на этом устройстве и вернуть данные из poezdki.json?')){try{localStorage.removeItem('grafik_draft')}catch(e){}location.reload()}};
-fetch('poezdki.json',{cache:'no-store'}).then(r=>r.text()).then(tx=>{const j=JSON.parse(tx);D=j;BASE=JSON.stringify(j);BASEH=hash(tx);$('src').textContent='данные: poezdki.json';
-try{const dr=JSON.parse(localStorage.getItem('grafik_draft')||'null');if(dr&&dr.base===BASEH&&dr.data){D=dr.data}else if(dr){localStorage.removeItem('grafik_draft')}}catch(e){}loaded=true}).catch(()=>{$('src').textContent='файл poezdki.json не найден'}).finally(()=>{init();render();if(tc)setTC(true)});
+function showErr(m){$('err_t').textContent=m;$('errbar').classList.toggle('hide',!m)}
+async function tick(first){if(!sbOk()){showErr('Страница не подключена к базе: впишите адрес проекта и публичный ключ в начале скрипта (SB_URL и SB_KEY).');return}
+if(!first&&(drag||mctx||editT||!$('pmod').classList.contains('hide')||!$('hmod').classList.contains('hide')))return;
+try{await load();showErr('');$('src').textContent='общая база, обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});const s=JSON.stringify(D);if(first||s!==lastSig){lastSig=s;render()}}catch(e){showErr('Нет связи с базой: '+e.message)}}
+init();render();if(tc)setTC(true);tick(true);setInterval(()=>tick(false),10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick(false)});
 </script></body></html>
