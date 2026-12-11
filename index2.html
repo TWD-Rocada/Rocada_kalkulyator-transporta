@@ -18,7 +18,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px;font-siz
 <label>Зона</label>
 <select id="zone"><option value="f">Города филиалов</option><option value="m">Москва</option></select>
 <div class="row">
-<div><label>Расстояние между точками, км</label><input id="dist" type="number" min="0" step="0.5" value="7.5"></div>
+<div><label>Расстояние между точками, км</label><input id="dist" type="number" min="0" step="0.5" value="6.5"></div>
 <div><label>Количество точек (визитов) в день</label><input id="pts" type="number" min="0" step="1" value="4"></div>
 </div>
 <div class="row">
@@ -37,8 +37,8 @@ table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px;font-siz
 <p class="note">ГСМ в ставку не входит и оплачивается отдельно. Служебный пробег в день = расстояние между точками × количество точек. Стоимость 1 км = годовые затраты ÷ общий годовой пробег. Исходные суммы — допущения Приложения 1 к регламенту.</p>
 </div>
 <script>
-const D={f:{dist:7.5,items:[["Износ",120000],["ОСАГО",7244],["Транспортный налог",2750],["Плановое ТО",20000],["Шины",10000],["Шиномонтаж и хранение",3000],["Мелкий ремонт",35000]],km:25000},
-m:{dist:15,items:[["Износ",120000],["ОСАГО",9853],["Транспортный налог",3410],["Плановое ТО",30000],["Шины",10000],["Шиномонтаж и хранение",5000],["Мелкий ремонт",40000]],km:30000}};
+const D={f:{dist:6.5,items:[["Износ",96000],["ОСАГО",7244],["Транспортный налог",2750],["Плановое ТО",20000],["Шиномонтаж и хранение",3000],["Мелкий ремонт",35000]],km:25000},
+m:{dist:13,items:[["Износ",96000],["ОСАГО",9853],["Транспортный налог",3410],["Плановое ТО",30000],["Шиномонтаж и хранение",5000],["Мелкий ремонт",40000]],km:30000}};
 const $=id=>document.getElementById(id),fmt=(x,d=0)=>x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
 function load(){const z=D[$('zone').value];$('dist').value=z.dist;
 $('costs').innerHTML=z.items.map((it,i)=>`<tr><td>${it[0]}, ₽/год</td><td><input type="number" class="c" value="${it[1]}"></td></tr>`).join('')+`<tr><td>Общий годовой пробег, км</td><td><input type="number" id="tkm" value="${z.km}"></td></tr>`;
