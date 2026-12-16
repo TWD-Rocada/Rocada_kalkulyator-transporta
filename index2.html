@@ -45,7 +45,11 @@ table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px;font-siz
 </div>
 <div class="row">
 <div><label>Общий пробег автомобиля</label><select id="mil"><option value="0">до 100 тыс. км</option><option value="100">100–150 тыс. км</option><option value="150">свыше 150 тыс. км</option></select></div>
-<div><label>Период расчёта нормы</label><select id="per"><option value="y">Среднегодовой (лето 214 дн. + зима 151 дн.)</option><option value="s">Лето (с 01.04 по 31.10)</option><option value="w">Зима (с 01.11 по 31.03)</option></select></div>
+<div></div>
+</div>
+<div class="row">
+<div><label>Межгород: км за одну поездку (туда и обратно)</label><input id="ikm" type="number" min="0" step="10" value="0"></div>
+<div><label>Межгород: поездок в месяц</label><input id="icnt" type="number" min="0" step="1" value="0"></div>
 </div>
 <div class="chk"><input type="checkbox" id="ac" checked><label for="ac" style="margin:0">Кондиционер / климат-контроль при движении (+7 %)</label></div>
 <div class="chk"><input type="checkbox" id="st"><label for="st" style="margin:0">Частые технологические остановки: погрузка и выгрузка (+10 %)</label></div>
@@ -55,18 +59,22 @@ table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px;font-siz
 </div>
 <div class="auto" id="auto"></div>
 <div class="res fuel">
-<div><span>Норма расхода с коэффициентами</span><b id="nrm"></b></div>
-<div><span>Расход топлива в день</span><b id="ld"></b></div>
-<div><span>Расход топлива в месяц</span><b id="lm"></b></div>
-<div class="big"><span>ГСМ в рабочий день</span><b id="fd"></b></div>
-<div class="big"><span>ГСМ в месяц</span><b id="fm"></b></div>
-<div><span>ГСМ в год</span><b id="fy"></b></div>
+<div><span>Норма по городу (среднегодовая)</span><b id="nrm"></b></div>
+<div><span>Норма по шоссе, межгород (среднегодовая)</span><b id="hn"></b></div>
+<div><span>Расход топлива по городу в день</span><b id="ld"></b></div>
+<div><span>Расход топлива по городу в месяц</span><b id="lm"></b></div>
+<div><span>ГСМ по городу в рабочий день</span><b id="fd"></b></div>
+<div><span>ГСМ по городу в месяц</span><b id="fcm"></b></div>
+<div><span>Межгород: расход топлива в месяц</span><b id="il"></b></div>
+<div><span>Межгород: ГСМ в месяц</span><b id="ifm"></b></div>
+<div class="big"><span>ГСМ всего в месяц</span><b id="fm"></b></div>
+<div class="big"><span>ГСМ всего в год</span><b id="fy"></b></div>
 </div>
 <div class="res" style="background:#eef7ee">
 <div><span>Справочно: аренда + ГСМ в месяц</span><b id="tm"></b></div>
 </div>
 <p class="note">Ставка аренды не включает ГСМ. Служебный пробег в день = расстояние между точками × количество точек. Стоимость 1 км = годовые затраты ÷ общий годовой пробег. Исходные суммы — допущения Приложения 2 к регламенту. Для Москвы затраты одинаковы, различаются расстояние между точками, число визитов и годовой пробег.<br>
-ГСМ: норма = паспортный расход × (1 + сумма коэффициентов). Коэффициенты по Приложению 1 (нормы расхода топлива): размер города — свыше 3 млн чел. +25 %, 1–3 млн +20 %, 250 тыс. – 1 млн +15 %; возраст и пробег — свыше 5 лет и более 100 тыс. км +5 %, свыше 8 лет и более 150 тыс. км +10 %; кондиционер +7 %; технологические остановки +10 %; зима (01.11–31.03) +10 % (Стерлитамак +12 %). Служебные поездки между точками считаются городскими. Цена топлива — средняя по России по данным Росстата на 7 декабря 2026 года: АИ-95 77,86 ₽/л, АИ-92 71,62 ₽/л; при необходимости измените вручную.</p>
+ГСМ: норма = паспортный расход × (1 + сумма коэффициентов). Коэффициенты по Приложению 1 (нормы расхода топлива): размер города — свыше 3 млн чел. +25 %, 1–3 млн +20 %, 250 тыс. – 1 млн +15 %; возраст и пробег — свыше 5 лет и более 100 тыс. км +5 %, свыше 8 лет и более 150 тыс. км +10 %; кондиционер +7 %; технологические остановки +10 %; зима (01.11–31.03) +10 % (Стерлитамак +12 %). Служебные поездки между точками считаются городскими, межгородские — по шоссе (коэффициент размера города не применяется). Норма всегда среднегодовая. Цена топлива — средняя по России по данным Росстата на 7 декабря 2026 года: АИ-95 77,86 ₽/л, АИ-92 71,62 ₽/л; при необходимости измените вручную.</p>
 </div>
 <script>
 const CITIES=[["Иваново",15,10],["Ижевск",15,10],["Казань",20,10],["Калуга",15,10],["Набережные Челны",15,10],["Нижний Новгород",20,10],["Оренбург",15,10],["Пенза",15,10],["Пермь",20,10],["Рязань",15,10],["Самара",20,10],["Саратов",15,10],["Стерлитамак",15,12],["Тольятти",15,10],["Тула",15,10],["Ульяновск",15,10],["Уфа",20,10],["Чебоксары",15,10],["Ярославль",15,10]];
@@ -91,14 +99,18 @@ $('rd').textContent=fmt(rd,2)+' ₽';$('rm').textContent='≈ '+fmt(rd*dm)+' ₽
 const base=+$('base').value||0,age=+$('age').value||0,mil=+$('mil').value,price=+$('price').value||0;
 const ak=(age>8&&mil>=150)?10:((age>5&&mil>=100)?5:0),ac=$('ac').checked?7:0,st=$('st').checked?10:0;
 const sk=z.ck+ak+ac+st,wk=sk+z.wk,ys=214,yw=151,yk=(sk*ys+wk*yw)/(ys+yw);
-const per=$('per').value,K=per==='s'?sk:per==='w'?wk:yk;
+const K=yk;
 const nrm=base*(1+K/100),ld=kmd*nrm/100,fd=ld*price;
-$('auto').innerHTML=`<b>Коэффициенты, рассчитанные автоматически</b><br>Размер города (${z.name}): +${z.ck} %<br>Возраст и пробег: +${ak} %<br>Выбранные: кондиционер +${ac} %, остановки +${st} %<br>Лето: +${fmt(sk,1)} % → ${fmt(base*(1+sk/100),2)} л/100 км<br>Зима (+${z.wk} % за период): +${fmt(wk,1)} % → ${fmt(base*(1+wk/100),2)} л/100 км<br>Среднегодовой: +${fmt(yk,1)} % → ${fmt(base*(1+yk/100),2)} л/100 км`;
-$('nrm').textContent=fmt(nrm,2)+' л/100 км (+'+fmt(K,1)+' %)';
+const hs=ak+ac+st,hw=hs+z.wk,hk=(hs*ys+hw*yw)/(ys+yw),hn=base*(1+hk/100);
+const ikm=+$('ikm').value||0,icnt=+$('icnt').value||0,il=ikm*icnt*hn/100,ifm=il*price;
+const fcm=fd*dm,ftm=fcm+ifm;
+$('auto').innerHTML=`<b>Коэффициенты, рассчитанные автоматически</b><br>Размер города (${z.name}): +${z.ck} %<br>Возраст и пробег: +${ak} %<br>Выбранные: кондиционер +${ac} %, остановки +${st} %<br>Зима (с 01.11 по 31.03): +${z.wk} % ко всем поездкам; в среднегодовой норме учтена пропорционально дням (лето 214, зима 151)<br>Город: +${fmt(yk,1)} % → ${fmt(base*(1+yk/100),2)} л/100 км<br>Межгород (шоссе, без коэффициента города): +${fmt((ak+ac+st)*ys/365+((ak+ac+st)+z.wk)*yw/365,1)} %`;
+$('nrm').textContent=fmt(nrm,2)+' л/100 км (+'+fmt(K,1)+' %)';$('hn').textContent=fmt(hn,2)+' л/100 км (+'+fmt(hk,1)+' %)';
 $('ld').textContent=fmt(ld,2)+' л';$('lm').textContent=fmt(ld*dm,1)+' л';
-$('fd').textContent=fmt(fd,2)+' ₽';$('fm').textContent='≈ '+fmt(fd*dm)+' ₽';$('fy').textContent='≈ '+fmt(fd*dy)+' ₽';
-$('tm').textContent='≈ '+fmt((rd+fd)*dm)+' ₽';}
-['dist','pts','dm','dy','base','age','mil','per','ac','st','price'].forEach(i=>{$(i).oninput=calc;$(i).onchange=calc});
+$('fd').textContent=fmt(fd,2)+' ₽';$('fcm').textContent='≈ '+fmt(fcm)+' ₽';$('il').textContent=fmt(il,1)+' л';$('ifm').textContent='≈ '+fmt(ifm)+' ₽';
+$('fm').textContent='≈ '+fmt(ftm)+' ₽';$('fy').textContent='≈ '+fmt(fcm*dy/(dm||1)+ifm*12)+' ₽';
+$('tm').textContent='≈ '+fmt(rd*dm+ftm)+' ₽';}
+['dist','pts','dm','dy','base','age','mil','ikm','icnt','ac','st','price'].forEach(i=>{$(i).oninput=calc;$(i).onchange=calc});
 $('fuel').onchange=()=>{if($('fuel').value)$('price').value=$('fuel').value;calc()};
 $('zone').onchange=load;fill();load();
 </script></body></html>
