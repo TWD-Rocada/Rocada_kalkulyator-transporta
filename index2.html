@@ -40,12 +40,17 @@ table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px;font-siz
 
 <h2>ГСМ (оплачивается отдельно, в ставку не входит)</h2>
 <div class="row">
-<div><label>Расход по паспорту (по «книжке»), л/100 км</label><input id="base" type="number" min="0" step="0.1" value="8"></div>
-<div><label>Возраст автомобиля, лет</label><input id="age" type="number" min="0" step="1" value="3"></div>
+<div><label>Марка автомобиля</label><select id="mk"></select></div>
+<div><label>Модель и модификация</label><select id="md"></select></div>
+</div>
+<p class="note" style="margin:6px 0 0">Нет вашего автомобиля в списке? Выберите «Другая», найдите модификацию в <a href="https://www.drom.ru/catalog/" target="_blank" rel="noopener">каталоге Drom</a> (строка «Расход топлива в смешанном цикле») и введите значение.</p>
+<div class="row">
+<div><label>Расход по паспорту (смешанный цикл), л/100 км</label><input id="base" type="number" min="0" step="0.1" value="8"></div>
+<div><label>Рабочий объем двигателя, л</label><input id="vol" type="number" min="0" step="0.1" value="1.6"></div>
 </div>
 <div class="row">
+<div><label>Возраст автомобиля, лет</label><input id="age" type="number" min="0" step="1" value="3"></div>
 <div><label>Общий пробег автомобиля</label><select id="mil"><option value="0">до 100 тыс. км</option><option value="100">100–150 тыс. км</option><option value="150">свыше 150 тыс. км</option></select></div>
-<div></div>
 </div>
 <div class="row">
 <div><label>Межгород: км за одну поездку (туда и обратно)</label><input id="ikm" type="number" min="0" step="10" value="0"></div>
@@ -73,20 +78,33 @@ table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px;font-siz
 <div class="res" style="background:#eef7ee">
 <div><span>Справочно: аренда + ГСМ в месяц</span><b id="tm"></b></div>
 </div>
-<p class="note">Ставка аренды не включает ГСМ. Служебный пробег в день = расстояние между точками × количество точек. Стоимость 1 км = годовые затраты ÷ общий годовой пробег. Исходные суммы — допущения Приложения 2 к регламенту. Для Москвы затраты одинаковы, различаются расстояние между точками, число визитов и годовой пробег.<br>
-ГСМ: норма = паспортный расход × (1 + сумма коэффициентов). Коэффициенты по Приложению 1 (нормы расхода топлива): размер города — свыше 3 млн чел. +25 %, 1–3 млн +20 %, 250 тыс. – 1 млн +15 %; возраст и пробег — свыше 5 лет и более 100 тыс. км +5 %, свыше 8 лет и более 150 тыс. км +10 %; кондиционер +7 %; технологические остановки +10 %; зима (01.11–31.03) +10 % (Стерлитамак +12 %). Служебные поездки между точками считаются городскими, межгородские — по шоссе (коэффициент размера города не применяется). Норма всегда среднегодовая. Цена топлива — средняя по России по данным Росстата на 7 декабря 2026 года: АИ-95 77,86 ₽/л, АИ-92 71,62 ₽/л; при необходимости измените вручную.</p>
+<p class="note">Ставка аренды не включает ГСМ. Служебный пробег в день = расстояние между точками × количество точек. Стоимость 1 км = годовые затраты ÷ общий годовой пробег. Исходные суммы — допущения Приложения 2 к регламенту. Паспортный расход автомобилей — смешанный цикл по данным производителей для указанной модификации; если в вашем автомобиле иной двигатель или коробка, выберите «Другая» и введите значение из паспорта. Для Москвы затраты одинаковы, различаются расстояние между точками, число визитов и годовой пробег.<br>
+ГСМ рассчитаны по методическим рекомендациям Минтранса «Нормы расхода топлив и смазочных материалов на автомобильном транспорте» (распоряжение от 14.03.2008 № АМ-23-р в действующей редакции). Базовая норма = расход по данным завода-изготовителя (смешанный цикл) × коэффициент KHs по объёму двигателя: до 1,4 л — 1,24; от 1,4 до 2,0 л — 1,15; свыше 2,0 л — 1,07 (бензин). Норма с надбавками = базовая × (1 + сумма надбавок). Надбавки: размер города — свыше 5 млн чел. +35 %, 1–5 млн +25 %, 250 тыс. – 1 млн +15 %; автомобиль старше 5 лет или с пробегом более 100 тыс. км +5 %, старше 8 лет или более 150 тыс. км +10 %; кондиционер +7 % (зимой не применяется); частые технологические остановки +10 %; зимняя надбавка по региону (Приложение 2 к рекомендациям): Москва, Татарстан, Самарская, Нижегородская и др. +10 %, Башкортостан +12 %, Оренбургская область +15 %; сроки зимы от 5 до 6 месяцев. Для Тулы и Ярославля региональные значения приняты как у соседних областей (+10 %, 5 месяцев). Поездки между точками считаются городскими, межгородские — по шоссе (надбавка за размер города не применяется). Норма всегда среднегодовая. Цена топлива — средняя по России по данным Росстата на 7 декабря 2026 года: АИ-95 77,86 ₽/л, АИ-92 71,62 ₽/л; при необходимости измените вручную.</p>
 </div>
 <script>
-const CITIES=[["Иваново",15,10],["Ижевск",15,10],["Казань",20,10],["Калуга",15,10],["Набережные Челны",15,10],["Нижний Новгород",20,10],["Оренбург",15,10],["Пенза",15,10],["Пермь",20,10],["Рязань",15,10],["Самара",20,10],["Саратов",15,10],["Стерлитамак",15,12],["Тольятти",15,10],["Тула",15,10],["Ульяновск",15,10],["Уфа",20,10],["Чебоксары",15,10],["Ярославль",15,10]];
+const CITIES=[["Иваново",15,10,151],["Ижевск",15,10,151],["Казань",25,10,151],["Калуга",15,10,151],["Набережные Челны",15,10,151],["Нижний Новгород",25,10,151],["Оренбург",15,15,183],["Пенза",15,10,151],["Пермь",25,10,166],["Рязань",15,10,151],["Самара",25,10,151],["Саратов",15,10,151],["Стерлитамак",15,12,166],["Тольятти",15,10,151],["Тула",15,10,151],["Ульяновск",15,10,151],["Уфа",25,12,166],["Чебоксары",15,10,151],["Ярославль",15,10,151]];
 const IF=[["Износ",96000],["ОСАГО",7244],["Транспортный налог",2750],["Плановое ТО",20000],["Шиномонтаж и хранение",3000],["Мелкий ремонт",35000]];
 const IM=[["Износ",96000],["ОСАГО",9853],["Транспортный налог",3410],["Плановое ТО",30000],["Шиномонтаж и хранение",5000],["Мелкий ремонт",40000]];
+const CARS={"LADA":[["Granta 1.6 (90 л.с.), МКПП",6.8,1.6],["Vesta 1.6 (106 л.с.)",7.3,1.6],["Largus 1.6 (106 л.с.)",7.9,1.6],["Niva Legend 1.7 (80 л.с.)",11.0,1.7],["Niva Travel 1.7 (83 л.с.), МКПП",10.2,1.7],["Niva Travel 1.8 (90 л.с.), МКПП",9.9,1.8]],
+"Kia":[["Rio 1.6 (123 л.с.), АКПП",6.6,1.6]],
+"Hyundai":[["Solaris 1.6 (123 л.с.), АКПП",6.6,1.6],["Creta 1.6 (123 л.с.)",7.6,1.6]],
+"Skoda":[["Rapid 1.6 (110 л.с.), АКПП",6.1,1.6]],
+"Volkswagen":[["Polo 1.6",6.5,1.6],["Tiguan I 2.0 (2013 г.в.)",9.9,2.0]],
+"Renault":[["Kaptur 1.3T (150 л.с.), CVT, полный привод",7.4,1.3]],
+"Toyota":[["RAV4 2.0 (149 л.с.), МКПП",6.8,2.0],["RAV4 2.0 (149 л.с.), CVT, полный привод",6.6,2.0],["RAV4 2.5 (199 л.с.), АКПП, полный привод",7.3,2.5]],
+"Haval":[["Jolion 1.5T (143 л.с.), МКПП",7.5,1.5],["Jolion 1.5T (143 л.с.), DCT",8.1,1.5]],
+"Geely":[["Coolray 1.5T (150 л.с.)",6.4,1.5]],
+"Chery":[["Tiggo 7 Pro 1.6T (197 л.с.)",7.2,1.6]]};
 const D={};
-CITIES.forEach(c=>D['c_'+c[0]]={name:c[0],pts:4,dist:6.5,items:IF,km:25000,ck:c[1],wk:c[2]});
-D.mo={name:"Москва: менеджеры (только свой округ)",pts:4,dist:8,items:IM,km:27000,ck:25,wk:10};
-D.mm={name:"Москва: бренд-менеджеры (вся Москва)",pts:4,dist:13,items:IM,km:30000,ck:25,wk:10};
+CITIES.forEach(c=>D['c_'+c[0]]={name:c[0],pts:4,dist:6.5,items:IF,km:25000,ck:c[1],wk:c[2],wd:c[3]});
+D.mo={name:"Москва: менеджеры (только свой округ)",pts:4,dist:8,items:IM,km:27000,ck:35,wk:10,wd:151};
+D.mm={name:"Москва: бренд-менеджеры (вся Москва)",pts:4,dist:13,items:IM,km:30000,ck:35,wk:10,wd:151};
 const $=id=>document.getElementById(id),fmt=(x,d=0)=>x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
 function fill(){let h='<optgroup label="Города филиалов">';CITIES.forEach(c=>h+=`<option value="c_${c[0]}">${c[0]}</option>`);
 h+='</optgroup><optgroup label="Москва"><option value="mo">'+D.mo.name+'</option><option value="mm">'+D.mm.name+'</option></optgroup>';$('zone').innerHTML=h;$('zone').value='c_Казань'}
+function fillMk(){$('mk').innerHTML=Object.keys(CARS).map(k=>`<option>${k}</option>`).join('')+'<option value="">Другая (ввести расход вручную)</option>';fillMd()}
+function fillMd(){const m=CARS[$('mk').value];$('md').innerHTML=m?m.map((c,i)=>`<option value="${i}">${c[0]} — ${fmt(c[1],1)} л/100 км</option>`).join(''):'<option value="">—</option>';$('md').disabled=!m;setBase()}
+function setBase(){const m=CARS[$('mk').value];if(m){const c=m[+$('md').value];$('base').value=c[1];$('vol').value=c[2]}$('base').readOnly=!!m;$('vol').readOnly=!!m;calc()}
 function load(){const z=D[$('zone').value];$('dist').value=z.dist;$('pts').value=z.pts;
 $('costs').innerHTML=z.items.map(it=>`<tr><td>${it[0]}, ₽/год</td><td><input type="number" class="c" value="${it[1]}"></td></tr>`).join('')+`<tr><td>Общий годовой пробег, км</td><td><input type="number" id="tkm" value="${z.km}"></td></tr>`;
 document.querySelectorAll('#costs input').forEach(e=>e.oninput=calc);calc();}
@@ -96,21 +114,22 @@ const cost=[...document.querySelectorAll('.c')].reduce((s,e)=>s+(+e.value||0),0)
 const kmd=dist*pts,kr=tkm?Math.round(cost/tkm*100)/100:0,rd=kmd*kr;
 $('kmd').textContent=fmt(kmd,1)+' км';$('kmr').textContent=fmt(kr,2)+' ₽/км (затраты '+fmt(cost)+' ₽)';
 $('rd').textContent=fmt(rd,2)+' ₽';$('rm').textContent='≈ '+fmt(rd*dm)+' ₽';$('ry').textContent='≈ '+fmt(rd*dy)+' ₽';
-const base=+$('base').value||0,age=+$('age').value||0,mil=+$('mil').value,price=+$('price').value||0;
+const base0=+$('base').value||0,vol=+$('vol').value||0,age=+$('age').value||0,mil=+$('mil').value,price=+$('price').value||0;
+const kh=vol<1.4?1.24:(vol<=2.0?1.15:1.07),base=base0*kh;
 const ak=(age>8&&mil>=150)?10:((age>5&&mil>=100)?5:0),ac=$('ac').checked?7:0,st=$('st').checked?10:0;
-const sk=z.ck+ak+ac+st,wk=sk+z.wk,ys=214,yw=151,yk=(sk*ys+wk*yw)/(ys+yw);
+const yw=z.wd,ys=365-yw,sk=z.ck+ak+ac+st,wk=z.ck+ak+st+z.wk,yk=(sk*ys+wk*yw)/365;
 const K=yk;
 const nrm=base*(1+K/100),ld=kmd*nrm/100,fd=ld*price;
-const hs=ak+ac+st,hw=hs+z.wk,hk=(hs*ys+hw*yw)/(ys+yw),hn=base*(1+hk/100);
+const hs=ak+ac+st,hw=ak+st+z.wk,hk=(hs*ys+hw*yw)/365,hn=base*(1+hk/100);
 const ikm=+$('ikm').value||0,icnt=+$('icnt').value||0,il=ikm*icnt*hn/100,ifm=il*price;
 const fcm=fd*dm,ftm=fcm+ifm;
-$('auto').innerHTML=`<b>Коэффициенты, рассчитанные автоматически</b><br>Размер города (${z.name}): +${z.ck} %<br>Возраст и пробег: +${ak} %<br>Выбранные: кондиционер +${ac} %, остановки +${st} %<br>Зима (с 01.11 по 31.03): +${z.wk} % ко всем поездкам; в среднегодовой норме учтена пропорционально дням (лето 214, зима 151)<br>Город: +${fmt(yk,1)} % → ${fmt(base*(1+yk/100),2)} л/100 км<br>Межгород (шоссе, без коэффициента города): +${fmt((ak+ac+st)*ys/365+((ak+ac+st)+z.wk)*yw/365,1)} %`;
+$('auto').innerHTML=`<b>Базовая норма (Минтранс): ${fmt(base0,2)} × ${kh} = ${fmt(base,2)} л/100 км</b> (коэффициент ${kh} для двигателя ${fmt(vol,1)} л)<br>Размер города (${z.name}): +${z.ck} %<br>Возраст и пробег: +${ak} %<br>Выбранные: кондиционер +${ac} % (только летом), остановки +${st} %<br>Зимняя надбавка региона: +${z.wk} %, действует ${z.wd} дн. в году (лето ${ys} дн.)<br>Город: лето +${fmt(sk,1)} %, зима +${fmt(wk,1)} %, среднегодовая +${fmt(yk,1)} %<br>Межгород (шоссе, без коэффициента города): среднегодовая +${fmt(hk,1)} %`;
 $('nrm').textContent=fmt(nrm,2)+' л/100 км (+'+fmt(K,1)+' %)';$('hn').textContent=fmt(hn,2)+' л/100 км (+'+fmt(hk,1)+' %)';
 $('ld').textContent=fmt(ld,2)+' л';$('lm').textContent=fmt(ld*dm,1)+' л';
 $('fd').textContent=fmt(fd,2)+' ₽';$('fcm').textContent='≈ '+fmt(fcm)+' ₽';$('il').textContent=fmt(il,1)+' л';$('ifm').textContent='≈ '+fmt(ifm)+' ₽';
 $('fm').textContent='≈ '+fmt(ftm)+' ₽';$('fy').textContent='≈ '+fmt(fcm*dy/(dm||1)+ifm*12)+' ₽';
 $('tm').textContent='≈ '+fmt(rd*dm+ftm)+' ₽';}
-['dist','pts','dm','dy','base','age','mil','ikm','icnt','ac','st','price'].forEach(i=>{$(i).oninput=calc;$(i).onchange=calc});
+['dist','pts','dm','dy','base','vol','age','mil','ikm','icnt','ac','st','price'].forEach(i=>{$(i).oninput=calc;$(i).onchange=calc});
 $('fuel').onchange=()=>{if($('fuel').value)$('price').value=$('fuel').value;calc()};
-$('zone').onchange=load;fill();load();
+$('zone').onchange=load;$('mk').onchange=fillMd;$('md').onchange=setBase;fill();load();fillMk();
 </script></body></html>
