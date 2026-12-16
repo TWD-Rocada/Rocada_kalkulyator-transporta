@@ -1,25 +1,28 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Калькулятор затратной ставки личного автомобиля</title>
+<title>Калькулятор затратной ставки личного автомобиля и ГСМ</title>
 <style>
 body{font-family:Arial,sans-serif;background:#f3f5f8;margin:0;padding:20px;color:#222}
-.card{max-width:720px;margin:auto;background:#fff;border-radius:10px;padding:24px;box-shadow:0 2px 8px #0002}
-h1{font-size:20px;margin:0 0 16px}label{display:block;margin:12px 0 4px;font-size:14px;color:#555}
+.card{max-width:760px;margin:auto;background:#fff;border-radius:10px;padding:24px;box-shadow:0 2px 8px #0002}
+h1{font-size:20px;margin:0 0 16px}h2{font-size:17px;margin:26px 0 4px;padding-top:14px;border-top:1px solid #dde}
+label{display:block;margin:12px 0 4px;font-size:14px;color:#555}
 input,select{width:100%;padding:8px;font-size:16px;box-sizing:border-box;border:1px solid #bbb;border-radius:6px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .res{margin-top:20px;background:#eef4ff;border-radius:8px;padding:14px}
-.res div{display:flex;justify-content:space-between;padding:5px 0;font-size:16px}
+.res.fuel{background:#fff4e5}
+.res div{display:flex;justify-content:space-between;padding:5px 0;font-size:16px;gap:12px}
 .big{font-weight:bold;font-size:20px!important}
 details{margin-top:16px}summary{cursor:pointer;color:#245}
 table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px;font-size:14px}td input{padding:5px;font-size:14px}
-.note{font-size:12px;color:#777;margin-top:14px}
+.chk{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px;color:#333}.chk input{width:auto}
+.note{font-size:12px;color:#777;margin-top:14px}.auto{font-size:13px;color:#445;background:#f6f7fa;border-radius:6px;padding:10px;margin-top:12px;line-height:1.6}
 </style></head><body><div class="card">
-<h1>Затратная ставка аренды личного автомобиля сотрудника</h1>
-<label>Зона</label>
-<select id="zone"><option value="f">Города филиалов</option><option value="o">Москва: менеджеры (только свой округ)</option><option value="m">Москва: бренд-менеджеры (вся Москва)</option></select>
+<h1>Затратная ставка аренды личного автомобиля сотрудника и ГСМ</h1>
+<label>Город / категория</label>
+<select id="zone"></select>
 <div class="row">
-<div><label>Расстояние между точками, км</label><input id="dist" type="number" min="0" step="0.5" value="7.5"></div>
-<div><label>Количество точек (визитов) в день</label><input id="pts" type="number" min="0" step="1" value="4"></div>
+<div><label>Расстояние между точками, км</label><input id="dist" type="number" min="0" step="0.5"></div>
+<div><label>Количество точек (визитов) в день</label><input id="pts" type="number" min="0" step="1"></div>
 </div>
 <div class="row">
 <div><label>Рабочих дней в месяц</label><input id="dm" type="number" min="0" step="0.1" value="20.6"></div>
@@ -28,26 +31,74 @@ table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px;font-siz
 <div class="res">
 <div><span>Служебный пробег в день</span><b id="kmd"></b></div>
 <div><span>Стоимость 1 км владения</span><b id="kmr"></b></div>
-<div class="big"><span>Ставка в рабочий день</span><b id="rd"></b></div>
-<div class="big"><span>Ставка в месяц</span><b id="rm"></b></div>
-<div><span>Ставка в год</span><b id="ry"></b></div>
+<div class="big"><span>Ставка аренды в рабочий день</span><b id="rd"></b></div>
+<div class="big"><span>Ставка аренды в месяц</span><b id="rm"></b></div>
+<div><span>Ставка аренды в год</span><b id="ry"></b></div>
 </div>
 <details><summary>Годовые затраты владельца и пробег (можно изменить)</summary>
 <table id="costs"></table></details>
-<p class="note">ГСМ в ставку не входит и оплачивается отдельно. Служебный пробег в день = расстояние между точками × количество точек. Стоимость 1 км = годовые затраты ÷ общий годовой пробег. Исходные суммы — допущения Приложения 2 к регламенту. Для Москвы затраты одинаковы, различаются расстояние между точками и годовой пробег.</p>
+
+<h2>ГСМ (оплачивается отдельно, в ставку не входит)</h2>
+<div class="row">
+<div><label>Расход по паспорту (по «книжке»), л/100 км</label><input id="base" type="number" min="0" step="0.1" value="8"></div>
+<div><label>Возраст автомобиля, лет</label><input id="age" type="number" min="0" step="1" value="3"></div>
+</div>
+<div class="row">
+<div><label>Общий пробег автомобиля</label><select id="mil"><option value="0">до 100 тыс. км</option><option value="100">100–150 тыс. км</option><option value="150">свыше 150 тыс. км</option></select></div>
+<div><label>Период расчёта нормы</label><select id="per"><option value="y">Среднегодовой (лето 214 дн. + зима 151 дн.)</option><option value="s">Лето (с 01.04 по 31.10)</option><option value="w">Зима (с 01.11 по 31.03)</option></select></div>
+</div>
+<div class="chk"><input type="checkbox" id="ac" checked><label for="ac" style="margin:0">Кондиционер / климат-контроль при движении (+7 %)</label></div>
+<div class="chk"><input type="checkbox" id="st"><label for="st" style="margin:0">Частые технологические остановки: погрузка и выгрузка (+10 %)</label></div>
+<div class="row">
+<div><label>Вид топлива</label><select id="fuel"><option value="77.86">АИ-95</option><option value="71.62">АИ-92</option><option value="">Другое (ввести цену)</option></select></div>
+<div><label>Цена топлива, ₽/л</label><input id="price" type="number" min="0" step="0.01" value="77.86"></div>
+</div>
+<div class="auto" id="auto"></div>
+<div class="res fuel">
+<div><span>Норма расхода с коэффициентами</span><b id="nrm"></b></div>
+<div><span>Расход топлива в день</span><b id="ld"></b></div>
+<div><span>Расход топлива в месяц</span><b id="lm"></b></div>
+<div class="big"><span>ГСМ в рабочий день</span><b id="fd"></b></div>
+<div class="big"><span>ГСМ в месяц</span><b id="fm"></b></div>
+<div><span>ГСМ в год</span><b id="fy"></b></div>
+</div>
+<div class="res" style="background:#eef7ee">
+<div><span>Справочно: аренда + ГСМ в месяц</span><b id="tm"></b></div>
+</div>
+<p class="note">Ставка аренды не включает ГСМ. Служебный пробег в день = расстояние между точками × количество точек. Стоимость 1 км = годовые затраты ÷ общий годовой пробег. Исходные суммы — допущения Приложения 2 к регламенту. Для Москвы затраты одинаковы, различаются расстояние между точками, число визитов и годовой пробег.<br>
+ГСМ: норма = паспортный расход × (1 + сумма коэффициентов). Коэффициенты по Приложению 1 (нормы расхода топлива): размер города — свыше 3 млн чел. +25 %, 1–3 млн +20 %, 250 тыс. – 1 млн +15 %; возраст и пробег — свыше 5 лет и более 100 тыс. км +5 %, свыше 8 лет и более 150 тыс. км +10 %; кондиционер +7 %; технологические остановки +10 %; зима (01.11–31.03) +10 % (Стерлитамак +12 %). Служебные поездки между точками считаются городскими. Цена топлива — средняя по России по данным Росстата на 7 декабря 2026 года: АИ-95 77,86 ₽/л, АИ-92 71,62 ₽/л; при необходимости измените вручную.</p>
 </div>
 <script>
-const D={o:{pts:4,dist:8,items:[["Износ",96000],["ОСАГО",9853],["Транспортный налог",3410],["Плановое ТО",30000],["Шиномонтаж и хранение",5000],["Мелкий ремонт",40000]],km:27000},
-f:{pts:4,dist:6.5,items:[["Износ",96000],["ОСАГО",7244],["Транспортный налог",2750],["Плановое ТО",20000],["Шиномонтаж и хранение",3000],["Мелкий ремонт",35000]],km:25000},
-m:{pts:4,dist:13,items:[["Износ",96000],["ОСАГО",9853],["Транспортный налог",3410],["Плановое ТО",30000],["Шиномонтаж и хранение",5000],["Мелкий ремонт",40000]],km:30000}};
+const CITIES=[["Иваново",15,10],["Ижевск",15,10],["Казань",20,10],["Калуга",15,10],["Набережные Челны",15,10],["Нижний Новгород",20,10],["Оренбург",15,10],["Пенза",15,10],["Пермь",20,10],["Рязань",15,10],["Самара",20,10],["Саратов",15,10],["Стерлитамак",15,12],["Тольятти",15,10],["Тула",15,10],["Ульяновск",15,10],["Уфа",20,10],["Чебоксары",15,10],["Ярославль",15,10]];
+const IF=[["Износ",96000],["ОСАГО",7244],["Транспортный налог",2750],["Плановое ТО",20000],["Шиномонтаж и хранение",3000],["Мелкий ремонт",35000]];
+const IM=[["Износ",96000],["ОСАГО",9853],["Транспортный налог",3410],["Плановое ТО",30000],["Шиномонтаж и хранение",5000],["Мелкий ремонт",40000]];
+const D={};
+CITIES.forEach(c=>D['c_'+c[0]]={name:c[0],pts:4,dist:6.5,items:IF,km:25000,ck:c[1],wk:c[2]});
+D.mo={name:"Москва: менеджеры (только свой округ)",pts:4,dist:8,items:IM,km:27000,ck:25,wk:10};
+D.mm={name:"Москва: бренд-менеджеры (вся Москва)",pts:4,dist:13,items:IM,km:30000,ck:25,wk:10};
 const $=id=>document.getElementById(id),fmt=(x,d=0)=>x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+function fill(){let h='<optgroup label="Города филиалов">';CITIES.forEach(c=>h+=`<option value="c_${c[0]}">${c[0]}</option>`);
+h+='</optgroup><optgroup label="Москва"><option value="mo">'+D.mo.name+'</option><option value="mm">'+D.mm.name+'</option></optgroup>';$('zone').innerHTML=h;$('zone').value='c_Казань'}
 function load(){const z=D[$('zone').value];$('dist').value=z.dist;$('pts').value=z.pts;
-$('costs').innerHTML=z.items.map((it,i)=>`<tr><td>${it[0]}, ₽/год</td><td><input type="number" class="c" value="${it[1]}"></td></tr>`).join('')+`<tr><td>Общий годовой пробег, км</td><td><input type="number" id="tkm" value="${z.km}"></td></tr>`;
+$('costs').innerHTML=z.items.map(it=>`<tr><td>${it[0]}, ₽/год</td><td><input type="number" class="c" value="${it[1]}"></td></tr>`).join('')+`<tr><td>Общий годовой пробег, км</td><td><input type="number" id="tkm" value="${z.km}"></td></tr>`;
 document.querySelectorAll('#costs input').forEach(e=>e.oninput=calc);calc();}
-function calc(){const dist=+$('dist').value||0,pts=+$('pts').value||0,dm=+$('dm').value||0,dy=+$('dy').value||0;
+function calc(){const z=D[$('zone').value];
+const dist=+$('dist').value||0,pts=+$('pts').value||0,dm=+$('dm').value||0,dy=+$('dy').value||0;
 const cost=[...document.querySelectorAll('.c')].reduce((s,e)=>s+(+e.value||0),0),tkm=+$('tkm').value||0;
-const kmd=dist*pts,kr=tkm?cost/tkm:0,rd=kmd*kr;
+const kmd=dist*pts,kr=tkm?Math.round(cost/tkm*100)/100:0,rd=kmd*kr;
 $('kmd').textContent=fmt(kmd,1)+' км';$('kmr').textContent=fmt(kr,2)+' ₽/км (затраты '+fmt(cost)+' ₽)';
-$('rd').textContent=fmt(rd,2)+' ₽';$('rm').textContent='≈ '+fmt(rd*dm)+' ₽';$('ry').textContent='≈ '+fmt(rd*dy)+' ₽';}
-['dist','pts','dm','dy'].forEach(i=>$(i).oninput=calc);$('zone').onchange=load;load();
+$('rd').textContent=fmt(rd,2)+' ₽';$('rm').textContent='≈ '+fmt(rd*dm)+' ₽';$('ry').textContent='≈ '+fmt(rd*dy)+' ₽';
+const base=+$('base').value||0,age=+$('age').value||0,mil=+$('mil').value,price=+$('price').value||0;
+const ak=(age>8&&mil>=150)?10:((age>5&&mil>=100)?5:0),ac=$('ac').checked?7:0,st=$('st').checked?10:0;
+const sk=z.ck+ak+ac+st,wk=sk+z.wk,ys=214,yw=151,yk=(sk*ys+wk*yw)/(ys+yw);
+const per=$('per').value,K=per==='s'?sk:per==='w'?wk:yk;
+const nrm=base*(1+K/100),ld=kmd*nrm/100,fd=ld*price;
+$('auto').innerHTML=`<b>Коэффициенты, рассчитанные автоматически</b><br>Размер города (${z.name}): +${z.ck} %<br>Возраст и пробег: +${ak} %<br>Выбранные: кондиционер +${ac} %, остановки +${st} %<br>Лето: +${fmt(sk,1)} % → ${fmt(base*(1+sk/100),2)} л/100 км<br>Зима (+${z.wk} % за период): +${fmt(wk,1)} % → ${fmt(base*(1+wk/100),2)} л/100 км<br>Среднегодовой: +${fmt(yk,1)} % → ${fmt(base*(1+yk/100),2)} л/100 км`;
+$('nrm').textContent=fmt(nrm,2)+' л/100 км (+'+fmt(K,1)+' %)';
+$('ld').textContent=fmt(ld,2)+' л';$('lm').textContent=fmt(ld*dm,1)+' л';
+$('fd').textContent=fmt(fd,2)+' ₽';$('fm').textContent='≈ '+fmt(fd*dm)+' ₽';$('fy').textContent='≈ '+fmt(fd*dy)+' ₽';
+$('tm').textContent='≈ '+fmt((rd+fd)*dm)+' ₽';}
+['dist','pts','dm','dy','base','age','mil','per','ac','st','price'].forEach(i=>{$(i).oninput=calc;$(i).onchange=calc});
+$('fuel').onchange=()=>{if($('fuel').value)$('price').value=$('fuel').value;calc()};
+$('zone').onchange=load;fill();load();
 </script></body></html>
