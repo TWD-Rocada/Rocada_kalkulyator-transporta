@@ -45,8 +45,8 @@ table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px;font-siz
 </div>
 <p class="note" style="margin:6px 0 0">Список — справочник Минтранса (АМ-23-р, легковые автомобили, бензин) плюс несколько новых моделей по паспорту; дизельные модификации не включены. Нет вашего автомобиля? Выберите «Другая», найдите модификацию в <a href="https://www.drom.ru/catalog/" target="_blank" rel="noopener">каталоге Drom</a> (строка «Расход топлива в смешанном цикле») и введите значение.</p>
 <div class="row">
-<div><label>Базовая норма Минтранса или расход по паспорту, л/100 км</label><input id="base" type="number" min="0" step="0.1" value="8"></div>
-<div><label>Рабочий объем двигателя, л</label><input id="vol" type="number" min="0" step="0.1" value="1.6"></div>
+<div><label>Базовая норма Минтранса или расход по паспорту, л/100 км</label><input id="base" type="number" min="0" step="0.001" value="6.526"></div>
+<div><label>Рабочий объем двигателя, л</label><input id="vol" type="number" min="0" step="0.1" value="1.5"></div>
 </div>
 <div class="row">
 <div><label>Возраст автомобиля, лет</label><input id="age" type="number" min="0" step="1" value="3"></div>
@@ -95,7 +95,7 @@ D.mm={name:"Москва: бренд-менеджеры (вся Москва)",p
 const $=id=>document.getElementById(id),fmt=(x,d=0)=>x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
 function fill(){let h='<optgroup label="Города филиалов">';CITIES.forEach(c=>h+=`<option value="c_${c[0]}">${c[0]}</option>`);
 h+='</optgroup><optgroup label="Москва"><option value="mo">'+D.mo.name+'</option><option value="mm">'+D.mm.name+'</option></optgroup>';$('zone').innerHTML=h;$('zone').value='c_Казань'}
-function fillMk(){$('mk').innerHTML=Object.keys(CARS).map(k=>`<option>${k}</option>`).join('')+'<option value="">Другая (ввести расход вручную)</option>';fillMd()}
+function fillMk(){$('mk').innerHTML=Object.keys(CARS).map(k=>`<option>${k}</option>`).join('')+'<option value="">Другая (ввести расход вручную)</option>';$('mk').value='';fillMd()}
 function fillMd(){const m=CARS[$('mk').value];$('md').innerHTML=m?m.map((c,i)=>`<option value="${i}">${c[0]} — ${fmt(c[1],1)} л/100 км (${c[3]==='M'?'Минтранс':'паспорт'})</option>`).join(''):'<option value="">—</option>';$('md').disabled=!m;setBase()}
 function setBase(){const m=CARS[$('mk').value];if(m){const c=m[+$('md').value];$('base').value=c[1];$('vol').value=c[2];BT=c[3]}else BT='P';$('base').readOnly=!!m;$('vol').readOnly=!!m;calc()}
 function setPrice(){const z=D[$('zone').value],f=$('fuel').value;if(f==='95')$('price').value=z.p95;else if(f==='92')$('price').value=z.p92}
