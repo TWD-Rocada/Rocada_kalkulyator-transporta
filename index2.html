@@ -45,12 +45,12 @@ table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:4px;font-siz
 </div>
 <p class="note" style="margin:6px 0 0">Список — справочник Минтранса (АМ-23-р, легковые автомобили, бензин) плюс несколько новых моделей по паспорту; дизельные модификации не включены. Нет вашего автомобиля? Выберите «Другая», найдите модификацию в <a href="https://www.drom.ru/catalog/" target="_blank" rel="noopener">каталоге Drom</a> (строка «Расход топлива в смешанном цикле») и введите значение.</p>
 <div class="row">
-<div><label>Базовая норма Минтранса или расход по паспорту, л/100 км</label><input id="base" type="number" min="0" step="0.001" value="6.526"></div>
+<div><label>Базовая норма Минтранса или расход по паспорту, л/100 км</label><input id="base" type="number" min="0" step="0.001" value="6.29"></div>
 <div><label>Рабочий объем двигателя, л</label><input id="vol" type="number" min="0" step="0.1" value="1.5"></div>
 </div>
 <div class="row">
-<div><label>Возраст автомобиля, лет</label><input id="age" type="number" min="0" step="1" value="3"></div>
-<div><label>Общий пробег автомобиля</label><select id="mil"><option value="0">до 100 тыс. км</option><option value="100">100–150 тыс. км</option><option value="150">свыше 150 тыс. км</option></select></div>
+<div><label>Возраст автомобиля, лет</label><input id="age" type="number" min="0" step="1" value="7"></div>
+<div><label>Общий пробег автомобиля</label><select id="mil"><option value="0">до 100 тыс. км</option><option value="100">100–150 тыс. км</option><option value="150" selected>свыше 150 тыс. км</option></select></div>
 </div>
 <div class="row">
 <div><label>Межгород: км за одну поездку (туда и обратно)</label><input id="ikm" type="number" min="0" step="10" value="0"></div>
