@@ -74,7 +74,7 @@ const mine=t=>!!TOK[t.id];const canEdit=t=>tc||mine(t);
 const PW=()=>{try{return sessionStorage.getItem('tcpw')||''}catch(e){return ''}};
 let lastSig='';
 async function refresh(){await load();lastSig=JSON.stringify(D);render()}
-const DEPS=["Продажи","Сервисная служба","Маркетинг","Бренд-менеджмент","Лекторы / гости","Другое"];
+const DEPS=["Продажи","Сервисная служба","Инженерно-техническая служба","Маркетинг","Бренд-менеджмент","Лекторы / гости","Другое"];
 const $=i=>document.getElementById(i);let D={cars:[],trips:[]},cur=new Date();cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const MN=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],WD=["вс","пн","вт","ср","чт","пт","сб"];
