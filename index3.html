@@ -32,8 +32,9 @@ td.car{min-width:110px;text-align:left;font-weight:bold;background:#fafafa;posit
 <div class="bar" style="margin-top:10px"><button class="p" id="c_add">Добавить автомобиль</button><button id="c_cancel" class="hide">Отмена</button></div></div></div>
 <div class="card hide" id="tc"><h2 id="sv_h">Сводка ТС</h2>
 <div class="wrap"><table class="lst" id="sv_t"></table></div>
+<p class="note" id="sv_unk"></p>
 <div class="bar" style="margin-top:8px"><button id="sv_csv">Скачать сводку (CSV для Excel)</button></div>
-<p class="note">Считаются поездки месяца, выбранного на графике (по дате начала), кроме отменённых. Плановая — заявка подана не позднее чем за 7 дней до начала месяца поездки. Дни занятости — сумма дней поездок.</p>
+<p class="note">Считаются поездки месяца, выбранного на графике (по дате начала), кроме отменённых. Плановая — заявка подана не позднее чем за 7 дней до начала месяца поездки. Дни занятости — сумма дней поездок. Пробег — расстояние от Казани до города направления × 2 (туда и обратно) по поездкам на служебном и наёмном автомобиле; автобус, поезд и самолёт не учитываются, поездки по самой Казани и разъезды внутри города командировки не учитываются.</p>
 <h2 style="margin-top:18px">Резервная копия</h2>
 <div class="bar"><button id="exp">Скачать резервную копию (JSON)</button></div>
 <p class="note">Данные хранятся в общей базе и обновляются у всех автоматически, каждые 10 секунд. Заявки может править и удалять только их автор (в том же браузере) и ТС.</p></div>
@@ -136,14 +137,16 @@ function openCarEdit(id){const c=D.cars.find(x=>x.id===id);if(!c)return;editC=id
 $('c_br').value=br;$('c_br').oninput();$('c_mod').value=br?c.model.slice(br.length+1):(c.model||'');$('c_id').value=c.id;$('c_pl').value=c.plate||'';$('c_city').value=c.city||'';$('c_drv').value=c.driver||'';
 $('c_add').textContent='Сохранить изменения';$('c_cancel').classList.remove('hide');document.querySelector('.tcc2').scrollIntoView({behavior:'smooth'})}
 function resetCarForm(){editC=null;['c_br','c_id','c_mod','c_pl','c_city','c_drv'].forEach(i=>$(i).value='');$('c_add').textContent='Добавить автомобиль';$('c_cancel').classList.add('hide')}
-function svData(){const ms=iso(cur),me=iso(new Date(cur.getFullYear(),cur.getMonth()+1,1));
+
+const KM={"Москва":810,"Санкт-Петербург":1500,"Нижний Новгород":400,"Набережные Челны":240,"Нижнекамск":199,"Альметьевск":252,"Уфа":530,"Стерлитамак":620,"Самара":360,"Тольятти":340,"Ульяновск":250,"Саратов":710,"Волгоград":1100,"Ярославль":740,"Иваново":620,"Кострома":710,"Владимир":620,"Ижевск":390,"Киров":395,"Йошкар-Ола":150,"Чебоксары":160,"Оренбург":760,"Пенза":610,"Пермь":590,"Екатеринбург":950,"Челябинск":950,"Новосибирск":2500,"Воронеж":1000,"Рязань":910,"Тула":990,"Тверь":970,"Калуга":1000,"Ростов-на-Дону":1500,"Краснодар":1800};const kmN=n=>String(n||'').toLowerCase().replace(/ё/g,'е').trim();const KMM={};Object.keys(KM).forEach(k=>KMM[kmN(k)]=KM[k]);const PUBCAR=/^\s*(автобус|поезд|самол[её]т|электричк)/i;let SVUNK=[];function tripKm(t){if(PUBCAR.test(t.car||''))return 0;const c=kmN(splitRoute(t.route)[0]);if(c==='казань')return 0;const k=KMM[c];if(k==null){const n=splitRoute(t.route)[0]||'(не указан)';if(!SVUNK.includes(n))SVUNK.push(n);return 0}return k*2}
+function svData(){SVUNK=[];const ms=iso(cur),me=iso(new Date(cur.getFullYear(),cur.getMonth()+1,1));
 const deps=[...DEPS];D.trips.forEach(t=>{if(t.dept&&!deps.includes(t.dept))deps.push(t.dept)});
 const L=D.trips.filter(t=>act(t)&&t.start>=ms&&t.start<me);
-const rows=deps.map(d=>{const x=L.filter(t=>t.dept===d),pl=x.filter(t=>kind(t)==='План').length,vn=x.length-pl,days=x.reduce((s,t)=>s+Math.round((new Date(t.end+'T00:00')-new Date(t.start+'T00:00'))/864e5)+1,0);return [d,x.length,pl,vn,x.length?Math.round(vn/x.length*100)+'%':'',days]});
-const T=rows.reduce((a,r)=>[a[0],a[1]+r[1],a[2]+r[2],a[3]+r[3],'',a[5]+r[5]],['Итого',0,0,0,'',0]);T[4]=T[1]?Math.round(T[3]/T[1]*100)+'%':'';rows.push(T);return rows}
+const rows=deps.map(d=>{const x=L.filter(t=>t.dept===d),pl=x.filter(t=>kind(t)==='План').length,vn=x.length-pl,days=x.reduce((s,t)=>s+Math.round((new Date(t.end+'T00:00')-new Date(t.start+'T00:00'))/864e5)+1,0),km=x.reduce((s,t)=>s+tripKm(t),0);return [d,x.length,pl,vn,x.length?Math.round(vn/x.length*100)+'%':'',days,km]});
+const T=rows.reduce((a,r)=>[a[0],a[1]+r[1],a[2]+r[2],a[3]+r[3],'',a[5]+r[5],a[6]+r[6]],['Итого',0,0,0,'',0,0]);T[4]=T[1]?Math.round(T[3]/T[1]*100)+'%':'';rows.push(T);return rows}
 function svRender(){$('sv_h').textContent='Сводка ТС: '+MN[cur.getMonth()]+' '+cur.getFullYear();const R=svData();
-$('sv_t').innerHTML='<tr><th>Подразделение</th><th>Всего поездок</th><th>План</th><th>Внеплановых</th><th>Доля внеплановых</th><th>Дней занятости авто</th></tr>'+R.map((r,i)=>`<tr${i===R.length-1?' style="font-weight:bold"':''}>${r.map((c,j)=>`<td${j?' style="text-align:right"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}
-$('sv_csv').onclick=()=>{const R=svData(),hd=['Подразделение','Всего поездок','План','Внеплановых','Доля внеплановых','Дней занятости авто'];
+$('sv_t').innerHTML='<tr><th>Подразделение</th><th>Всего поездок</th><th>План</th><th>Внеплановых</th><th>Доля внеплановых</th><th>Дней занятости авто</th><th>Пробег из Казани, км (авто)</th></tr>'+R.map((r,i)=>`<tr${i===R.length-1?' style="font-weight:bold"':''}>${r.map((c,j)=>`<td${j?' style="text-align:right"':''}>${esc(j===6?Number(c).toLocaleString('ru-RU'):c)}</td>`).join('')}</tr>`).join('');$('sv_unk').textContent=SVUNK.length?'Нет данных о расстоянии от Казани (пробег не учтён): '+SVUNK.join(', ')+'.':''}
+$('sv_csv').onclick=()=>{const R=svData(),hd=['Подразделение','Всего поездок','План','Внеплановых','Доля внеплановых','Дней занятости авто','Пробег из Казани, км (авто)'];
 const csv='\ufeff'+[hd].concat(R).map(r=>r.join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='svodka_ts_'+iso(cur).slice(0,7)+'.csv';a.click()};
 function kind(t){const s=new Date(t.start+'T00:00'),lim=new Date(s.getFullYear(),s.getMonth(),1);lim.setDate(lim.getDate()-7);return t.submitted&&new Date(t.submitted+'T00:00')<=lim?"План":"Внеплановая"}
 function on(car,ds){return D.trips.filter(t=>act(t)&&t.car===car&&t.start<=ds&&t.end>=ds)}
