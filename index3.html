@@ -9,7 +9,7 @@ button,select,input{font-size:14px;padding:6px 10px;border:1px solid #aaa;border
 button{cursor:pointer}button.p{background:#1F3864;color:#fff;border-color:#1F3864}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .wrap{overflow-x:auto}table{border-collapse:collapse;font-size:11px}
-th,td{border:1px solid #ccc;padding:2px 3px;text-align:center;min-width:78px;height:34px}.dp{font-size:9px;color:#234}hr{margin:2px 0;border:0;border-top:1px solid #fff}
+th,td{border:1px solid #ccc;padding:2px 3px;text-align:center;min-width:78px;height:34px}.dp{font-size:9px;color:#234}.ct{font-size:10px;font-weight:bold;color:#1c4587}hr{margin:2px 0;border:0;border-top:1px solid #fff}
 th{background:#1F3864;color:#fff}th.we{background:#777}td.we{background:#e4e4e4}td.busy{background:#9DC3E6;cursor:pointer}td.bad{background:#FF7C80;font-weight:bold;cursor:pointer}td.pl{background:#FFE699}
 td.car{min-width:110px;text-align:left;font-weight:bold;background:#fafafa;position:sticky;left:0}
 .leg span{display:inline-block;padding:2px 8px;margin-right:8px;border:1px solid #ccc;font-size:12px}
@@ -152,7 +152,7 @@ const n=Math.round((new Date(cur.getFullYear(),cur.getMonth()+span,1)-cur)/864e5
 for(let d=1;d<=n;d++){const x=new Date(cur.getFullYear(),cur.getMonth(),d),w=x.getDay();h+=`<th class="${w%6==0?'we':''}">${x.getDate()}<br>${WD[w]}${x.getDate()===1?'<br>'+MS[x.getMonth()]:''}</th>`}h+='</tr>';
 D.cars.forEach(c=>{h+=`<tr><td class="car">${esc(c.id)}<br><span class="note">${esc(c.city)}${c.plate?', '+esc(c.plate):''}</span></td>`;
 for(let d=1;d<=n;d++){const x=new Date(cur.getFullYear(),cur.getMonth(),d),ds=iso(x),w=x.getDay(),l=on(c.id,ds);let cl=w%6==0?'we':'',tx='',tt='';
-if(l.length){cl=l.length>1?'bad':(kind(l[0])==='Внеплановая'?'busy pl':'busy');tx=esc(l.map(t=>t.employee.split(' ')[0]+' ('+t.dept+')').join(' / '));tt=l.map(t=>`<b>${esc(t.employee.split(' ')[0])}</b><br><span class="dp">${esc(t.dept)}</span>`).join('<hr>')}
+if(l.length){cl=l.length>1?'bad':(kind(l[0])==='Внеплановая'?'busy pl':'busy');tx=esc(l.map(t=>t.employee.split(' ')[0]+' ('+t.dept+'), '+splitRoute(t.route)[0]).join(' / '));tt=l.map(t=>`<b>${esc(t.employee.split(' ')[0])}</b><br><span class="dp">${esc(t.dept)}</span><br><span class="ct">${esc(splitRoute(t.route)[0])}</span>`).join('<hr>')}
 h+=`<td class="${cl}" data-c="${esc(c.id)}" data-d="${ds}" title="${tx}">${tt}</td>`}h+='</tr>'});
 $('grid').innerHTML=h;
 const ms=iso(cur),me=iso(new Date(cur.getFullYear(),cur.getMonth()+span,0));
