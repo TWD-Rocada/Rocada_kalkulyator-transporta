@@ -104,18 +104,18 @@ document.addEventListener('mousemove',e=>{px=e.clientX;py=e.clientY});
 function autoTick(){if(!drag){clearInterval(asT);asT=null;return}const w=G.parentElement,r=w.getBoundingClientRect();let sp=0;
 if(px>r.right-80)sp=Math.min(45,(px-(r.right-80))/2+8);else if(px<r.left+190)sp=-Math.min(45,((r.left+190)-px)/2+8);
 if(sp>0&&w.scrollLeft+w.clientWidth>=w.scrollWidth-3&&span<6){span++;render()}if(sp)w.scrollLeft+=sp;const x=Math.min(Math.max(px,r.left+135),r.right-6);dragMove(cellOf(document.elementFromPoint(x,rowY==null?py:rowY)))}
-function dragStart(c){const car=c.dataset.c,ds=c.dataset.d,l=on(car,ds);
+function dragStart(c){const car=c.dataset.c,ds=c.dataset.d,l=on(car,ds);if(ds<todayS()){$('info').textContent='Нельзя создать заявку на прошедшую дату.';return false}
 if(l.length){$('info').innerHTML=l.map(t=>`<b>${esc(t.car)}</b>: ${esc(t.employee)} (${esc(t.dept)}), ${fd(t.start)}–${fd(t.end)}, ${esc(t.route)}, водитель: ${esc(drvOf(t)||'—')}, ${esc(t.status)}, ${kind(t)}`).join('<br>');return false}
 drag={car:car,a:ds,b:ds};try{const q=c.getBoundingClientRect();rowY=q.top+q.height/2}catch(x){rowY=null}px=px||0;if(!asT)asT=setInterval(autoTick,30);dragInfo();markPick();return true}
 function dragInfo(){const r=rng();let n=0;for(let d=r[0];;d=nextDay(d)){n++;if(d===r[1])break}$('info').innerHTML=`${esc(drag.car)}: <b>${fd(r[0])}${r[0]===r[1]?'':' – '+fd(r[1])}</b> (${n} дн.). Отпустите кнопку мыши, чтобы заполнить заявку. Esc — отмена.`}
 function dragMove(c){if(!drag||!c||c.dataset.c!==drag.car)return;const ds=c.dataset.d;let b=drag.a;
 if(ds>drag.a){for(let d=drag.a;d<ds;){d=nextDay(d);if(on(drag.car,d).length)break;b=d}}
-else if(ds<drag.a){for(let d=drag.a;d>ds;){d=prevDay(d);if(on(drag.car,d).length)break;b=d}}
+else if(ds<drag.a){for(let d=drag.a;d>ds;){d=prevDay(d);if(d<todayS()||on(drag.car,d).length)break;b=d}}
 if(b!==drag.b){drag.b=b;dragInfo();markPick()}}
 function dragEnd(){if(!drag)return;const r=rng(),car=drag.car;held={car:car,a:r[0],b:r[1]};drag=null;markPick();$('info').textContent='';openModal(car,r[0],r[1])}
 function dragCancel(){drag=null;held=null;markPick();$('info').textContent=''}
 let mctx=null;
-function openModal(car,s,e){mctx={car,s,e};$('m_info').innerHTML=`Автомобиль: <b>${esc(car)}</b>`;$('m_st').value=s;$('m_en').value=e;
+function openModal(car,s,e){mctx={car,s,e};$('m_info').innerHTML=`Автомобиль: <b>${esc(car)}</b>`;$('m_st').value=s;$('m_en').value=e;$('m_st').min=todayS();$('m_en').min=todayS();
 $('m_emp').value='';$('m_city').value='';$('m_cl').value='';$('m_dep').innerHTML='<option value="">— выберите —</option>'+DEPS.map(d=>`<option>${d}</option>`).join('');fillDrv('m_drv',s,e,car,true);$('mdl').classList.remove('hide');$('m_emp').focus()}
 function closeModal(){$('mdl').classList.add('hide');mctx=null;held=null;markPick()}
 let exTrip=null,editT=null,editC=null;
@@ -191,7 +191,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(mctx)closeModal(
 ['m_st','m_en'].forEach(i=>$(i).onchange=()=>fillDrv('m_drv',$('m_st').value,$('m_en').value,mctx.car,false));
 $('m_ok').onclick=()=>{const emp=$('m_emp').value.trim(),dep=$('m_dep').value,city=$('m_city').value.trim(),s=$('m_st').value,en=$('m_en').value;
 if(!emp||!dep||!city||!s||!en){alert('Заполните обязательные поля: даты, сотрудник, подразделение, город направления');return}
-if(en<s){alert('Окончание раньше начала');return}
+if(en<s){alert('Окончание раньше начала');return} if(s<todayS()){alert('Нельзя создать заявку на прошедшую дату');return}
 if(D.trips.some(o=>act(o)&&o.car===mctx.car&&o.start<=en&&o.end>=s)){alert('Автомобиль занят в выбранные даты. Измените период.');return}
 const drv=$('m_drv').value;if(drv&&drvBusy(drv,s,en)){alert('Водитель занят на эти даты');return}
 const car=mctx.car,tk=newTok(),rt=city+($('m_cl').value.trim()?', '+$('m_cl').value.trim():'');(async()=>{try{const id=await rpc('create_trip',{p_token:tk,p:{employee:emp,dept:dep,start:s,end:en,car:car,driver:drv,route:rt}});TOK[id]=tk;saveTok();closeModal();await refresh()}catch(err){alert(err.message)}})()};
