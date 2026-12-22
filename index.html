@@ -26,28 +26,36 @@ table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 10px}td{
 details summary{cursor:pointer;color:var(--blue);font-weight:600;margin:6px 0}
 .btn{background:var(--blue);color:#fff;border:0;border-radius:7px;padding:9px 14px;cursor:pointer;font:inherit}
 @media print{.btn,header p{display:none}.wrap{display:block}.side{position:static}}
-@page{size:A4 landscape;margin:6mm}
-@media (min-width:1200px),print{
-header{padding:8px 16px}header h1{font-size:17px}header p{font-size:12px;margin:2px 0 0}
-.wrap{max-width:none!important;padding:8px 12px;grid-template-columns:1fr 360px!important;gap:10px;display:grid!important}
-.main{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;align-items:start}
-.card{padding:8px 10px;margin-bottom:0}.card h2{font-size:13px;margin:0 0 6px}
-.grid{gap:6px 8px;grid-template-columns:1fr 1fr!important}label{font-size:11.5px;gap:2px}label small{font-size:10px;line-height:1.2}
-input,select,.fixed{padding:3px 6px;font-size:13px}
-.side{position:static!important}.side .card{margin-bottom:8px}.rec{padding:8px;font-size:15px;margin-bottom:8px}
-.opt{padding:4px 0}.opt b{font-size:14px}table{font-size:12px;margin:2px 0 4px}td{padding:2px 0}.chk{padding:2px 0;font-size:12.5px}
-.note{font-size:11px;margin-top:4px}.warn{padding:4px 8px;font-size:11.5px;margin-top:4px}details summary{margin:2px 0}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.steps span{background:rgba(255,255,255,.16);border-radius:16px;padding:4px 12px;font-size:13.5px}.steps span.g{background:#e3ecdf;color:#2d3b2d}.steps b{display:inline-block;background:#fff;color:var(--blue);border-radius:50%;width:20px;height:20px;line-height:20px;text-align:center;margin-right:4px}
+.res{border:2px solid var(--blue)}.rec{font-size:20px;padding:18px 14px}
+.opt2{margin:10px 0}.opt2 .ol{display:flex;justify-content:space-between;font-size:15px}.opt2 .ol b{font-size:18px}.bar{height:12px;background:#e6ebf1;border-radius:6px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:#9fb4cc;border-radius:6px}.opt2.best .ol{color:var(--ok);font-weight:700}.opt2.best .bar i{background:var(--ok)}
+.sav{margin-top:12px;padding:10px 12px;border-radius:8px;background:#eef5ee;font-size:15px;line-height:1.45}.sav.neg{background:#fdf0e6}.sav b{font-size:17px}.sav small{display:block;color:#667;font-size:12.5px;margin-top:4px}
+.chk{font-size:14.5px;padding:6px 0}.card h2{font-size:17px}label{font-size:13.5px}input,select{font-size:15px}
+@page{size:A4 landscape;margin:6mm}@media print{html{zoom:.7}.wrap{display:grid!important;grid-template-columns:1fr 420px}.btn{display:none}}
+@media print{html{zoom:.75}body{font-size:11px}header{padding:6px 12px}header h1{font-size:15px}.steps{display:none}.wrap{grid-template-columns:1fr 1fr!important;padding:6px;gap:8px}.main{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}.card{padding:6px 8px;margin-bottom:6px}.card h2{font-size:12px;margin:0 0 4px}.grid{gap:4px 6px}label{font-size:10px}label small{font-size:9px}input,select,.fixed{padding:2px 4px;font-size:11px}.rec{font-size:14px;padding:8px}.opt2 .ol{font-size:12px}.opt2 .ol b{font-size:13px}.sav{font-size:12px;padding:6px}.chk{font-size:11px;padding:2px 0}table{font-size:10px}td{padding:2px 0}.note{font-size:10px}.side{position:static}}
+.wrap2{max-width:1180px;margin:0 auto;padding:0 18px 24px}.order ol{margin:6px 0 0 18px;padding:0;line-height:1.55;font-size:14px}.order li{margin-bottom:6px}.order .par{font-size:13px;color:#445;margin-top:8px}@media print{.wrap2{padding:0 6px;break-before:page}.order ol{font-size:12px}}.how{font-size:12.5px;color:#445;line-height:1.4;margin-top:5px;background:#f6f8fb;border-radius:6px;padding:6px 8px}.order ul{margin:4px 0 0 16px;padding:0;line-height:1.5;font-size:13px}.order li{margin-bottom:4px}@media print{.wrap2{break-before:auto!important}.how{font-size:10px;padding:3px 5px}.order ul{font-size:10px}}@media (min-width:1200px),print{
+header{padding:10px 20px}header h1{font-size:19px}header p{margin:2px 0 0;font-size:13px}.steps{margin-top:6px}.steps span{padding:2px 10px;font-size:12.5px}
+.wrap{max-width:none!important;display:grid!important;grid-template-columns:400px 1fr 330px!important;gap:12px;padding:10px 14px;align-items:start}
+.side{position:static!important}.card{padding:10px 12px;margin-bottom:10px}.card h2{font-size:15px;margin:0 0 8px}
+.grid{gap:8px 10px;grid-template-columns:1fr 1fr!important}label{font-size:12.5px;gap:3px}label small{font-size:11px}
+input,select{padding:5px 7px;font-size:14px}.rec{font-size:17px;padding:10px;margin-bottom:6px}.opt2{margin:6px 0}.opt2 .ol{font-size:14px}.opt2 .ol b{font-size:16px}.how{font-size:12px;padding:4px 7px}
+.sav{font-size:13.5px;padding:7px 10px;margin-top:8px}.order{margin:0}.order ul{font-size:12.5px;line-height:1.4}.note{font-size:11.5px;margin-top:6px}
 }
-@media print{html{zoom:.7}body{background:#fff}.btn{display:none}.card{break-inside:avoid}}
+@media print{html{zoom:.8}.wrap{padding:4px}.btn{display:none}}
 @media (min-width:1200px),print{
 .wrap{grid-template-columns:1fr!important;gap:8px}
-.side{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px;align-items:start}
-.side .card{margin-bottom:0}.side #rec{grid-column:1/-1;margin-bottom:0;padding:6px}
-.side .note:last-child{grid-column:1/-1;margin:0}
-#detail{column-count:2;column-gap:18px}#detail table{break-inside:avoid}
+.main{display:grid;grid-template-columns:1.3fr 1.2fr .7fr;gap:10px;align-items:start}.main .card{margin:0}
+.side{display:block}.side .res{margin-bottom:8px}
+#opts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.opt2{margin:4px 0}
+.res .rec{margin-bottom:8px}.sav{margin-top:8px}.order ul{columns:2;column-gap:24px}.order li{break-inside:avoid}
+}
+@media print{html{zoom:.7}}
+@media (min-width:1200px),print{
+.wrap{grid-template-columns:2.2fr 1fr!important;align-items:start}
+.main{grid-column:1/-1}.side{grid-column:1}.order{grid-column:2;margin:0}.order ul{columns:1!important}
 }
 </style></head><body>
-<header><h1>Калькулятор выбора транспорта для командировки</h1><p>Отправление из Казани. Сравнение: служебный автомобиль, наёмный автомобиль, общественный транспорт с такси в обоих городах</p></header>
+<header><h1>Калькулятор выбора транспорта для командировки</h1><p>Отправление из Казани. Сравниваются: служебный автомобиль, наёмный автомобиль, общественный транспорт с такси в обоих городах</p><div class="steps"><span><b>1</b> Заполните жёлтые поля слева</span><span><b>2</b> Итог справа обновляется сразу</span><span class="g">Серые поля — фиксированные значения</span></div></header>
 <div class="wrap"><div class="main">
 
 <div class="card"><h2>1. Маршрут и поездка</h2><div class="grid">
@@ -58,55 +66,24 @@ input,select,.fixed{padding:3px 6px;font-size:13px}
 <label>Количество ночей в гостинице<input type="number" id="nights" min="0" value="1"></label>
 <label>Точек внутри города (визиты, монтажи)<input type="number" id="pts" min="0" value="3"></label>
 <label>Гостиница, руб./ночь<small>На одного человека</small><input type="number" id="hotel" min="0" value="4500"></label>
-<label>Суточные, руб./сутки<small>На одного человека; фиксированные: до 250 км — 1 000 ₽, от 250 км — 1 500 ₽</small><div class="fixed" id="perFix"></div></label>
 </div><div id="distInfo" class="note"></div></div>
 
-<div class="card"><h2>2. Такси (Яндекс Go, Эконом)</h2><div class="grid">
-<label>Расстояние между точками, км<small>Стоимость зависит от км и времени в пути</small><input type="number" id="dpt" min="0" step="0.5" value="10"></label>
-<label>Трансфер в городе командировки, км<small>Вокзал/аэропорт — город</small><input type="number" id="dtr" min="0" step="0.5" value="10"></label>
-<label>Трансфер в Казани, км<small>Вокзал/аэропорт — дом/офис</small><input type="number" id="dkz" min="0" step="0.5" value="10"></label>
-<label>Поездок такси в Казани и трансферов в городе командировки<div class="fixed" id="fixTr"></div></label>
-</div><div class="note" id="taxiInfo"></div></div>
-
-<div class="card"><h2>3. Автомобили: общие данные</h2><div class="grid">
+<div class="card"><h2>2. Автомобиль (служебный и наёмный)</h2><div class="grid">
 <label>Платные дороги туда и обратно, руб.<input type="number" id="toll" min="0" value="800"></label>
-<label>Количество водителей<small>0 — если едет сам сотрудник</small><input type="number" id="drv" min="0" value="1"></label>
-<label>Дни простоя водителя<input type="number" id="idleDays" min="0" value="2"></label>
+<label>Услуга наёмного авто за 1 км, руб.<small>По договору с перевозчиком</small><input type="number" id="hKm" min="0" value="25"></label>
+<label>Простой наёмного авто, руб./день<input type="number" id="hIdle" min="0" value="4000"></label>
+<label>Проживание и суточные водителя наёмного авто оплачивает компания?<select id="hDrv"><option value="0">Нет</option><option value="1">Да</option></select></label>
 </div></div>
 
-<div class="card"><h2>4. Служебный автомобиль (с водителем)</h2><div class="grid">
-<label>Свободный служебный автомобиль есть?<select id="free"><option value="1">Да</option><option value="0">Нет</option></select></label>
-<label>Стоимость 1 км, руб.<div class="fixed" id="ownKm"></div></label>
-<label>Стоимость простоя водителя, руб./день<input type="number" id="idleCost" min="0" value="3000"></label>
-<label>Гостиница и суточные водителя оплачиваются?<select id="drvHotel"><option value="1">Да</option><option value="0">Нет</option></select></label>
-</div></div>
-
-<div class="card"><h2>5. Наёмный автомобиль (со стороны, с водителем)</h2><div class="grid">
-<label>Стоимость услуги за 1 км, руб.<small>По договору с перевозчиком</small><input type="number" id="hKm" min="0" value="25"></label>
-<label>Стоимость простоя за день, руб.<input type="number" id="hIdle" min="0" value="4000"></label>
-<label>Проживание и суточные водителя оплачивает компания?<select id="hDrv"><option value="0">Нет</option><option value="1">Да</option></select></label>
-</div></div>
-
-<div class="card"><h2>6. Общественный транспорт и расписание (п. 3.2 регламента)</h2><div class="grid">
-<label>Билеты туда и обратно на человека, руб.<input type="number" id="ticket" min="0" value="9000"></label>
-<label>Время в пути на автомобиле (туда), ч<input type="number" id="tCar" min="0" step="0.1" value="6.5"></label>
-<label>Время «от двери до двери» общественным транспортом (туда), ч<input type="number" id="tPub" min="0" step="0.1" value="7"></label>
-<label>Количество пересадок<input type="number" id="transf" min="0" value="0"></label>
-<label>Отправление не ранее 05:00?<select id="dep"><option value="1">Да</option><option value="0">Нет</option></select></label>
-<label>Прибытие к ночёвке не позднее 23:00?<select id="arr"><option value="1">Да</option><option value="0">Нет</option></select></label>
-<label>Прибытие не позднее чем за 2 часа до встречи?<select id="buf"><option value="1">Да</option><option value="0">Нет</option></select></label>
-<label>Обратный рейс позволяет вовремя вернуться?<select id="ret"><option value="1">Да</option><option value="0">Нет</option></select></label>
-</div></div>
+<div class="card"><h2>3. Общественный транспорт</h2><div class="grid"><label>Билеты туда и обратно на человека, руб.<input type="number" id="ticket" min="0" value="9000"></label></div></div>
 
 </div>
 <aside class="side">
-<div id="rec" class="rec"></div>
-<div class="card"><h2>Сравнение затрат</h2><div id="opts"></div><div id="diffs" class="note"></div></div>
-<div class="card"><h2>Проверки расписания</h2><div id="checks"></div></div>
-<div class="card"><details open><summary>Расшифровка затрат</summary><div id="detail"></div></details>
-<button class="btn" onclick="window.print()">Печать</button></div>
+<div class="card res"><h2>Итог: чем выгоднее ехать</h2><div id="rec" class="rec"></div><div id="opts"></div><div id="diffs" class="sav"></div></div>
+<button class="btn" onclick="window.print()">Печать</button>
 <div class="note">Расчёт ориентировочный. Решение о виде транспорта принимает Транспортная служба.</div>
-</aside></div>
+</aside>
+<section class="card order"><h2>Общие правила расчёта</h2><div id="calcOrder"></div></section></div>
 <script>
 // ===== СПРАВОЧНИК (редактировать здесь) =====
 // ownKm — стоимость 1 км служебного автомобиля, руб. (единая для всех городов)
@@ -177,11 +154,12 @@ function calculate(v,cfg){
   const pub={tic:v.ticket*v.emp,dep:cfg.transfers*fKz,dst:v.pts*fPt+cfg.transfers*fTr,per:v.days*per*v.emp,hot:v.nights*v.hotel*v.emp};
   pub.total=pub.tic+pub.dep+pub.dst+pub.per+pub.hot;
   const car=v.free?own.total:hire.total;
-  const checks={cost:pub.total<=car,time:(v.tPub-v.tCar)<=1,transf:v.transf<=1,sched:v.dep&&v.arr&&v.buf&&v.ret};
+  const checks={cost:pub.total<=car};
   let rec;
   if(km===0) rec='Город не найден: выберите город или введите расстояние';
-  else if(checks.cost&&checks.time&&checks.transf&&checks.sched) rec='Общественный транспорт (расписание удобное)';
-  else rec=v.free?'Служебный автомобиль':'Наёмный автомобиль';
+  else if(pub.total<=own.total&&pub.total<=hire.total) rec='Общественный транспорт';
+  else if(own.total<=hire.total) rec='Служебный автомобиль';
+  else rec='Наёмный автомобиль';
   return {c,km,per,tot,fKz,fPt,fTr,own,hire,pub,car,checks,rec,diff:pub.total-car,dh:hire.total-own.total};
 }
 
@@ -189,27 +167,38 @@ const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
 CFG.cities.forEach(c=>{const o=document.createElement('option');o.value=o.textContent=c.name;$('city').appendChild(o)});
 $('city').value='Москва';
-$('fixTr').textContent=CFG.transfers+' + '+CFG.transfers+' (закладываются всегда)';
-$('ownKm').textContent=CFG.ownKm+' ₽ (задаётся в справочнике)';
-const ids=['ovr','emp','days','nights','pts','hotel','dpt','dtr','dkz','toll','drv','idleDays','free','idleCost','drvHotel','hKm','hIdle','hDrv','ticket','tCar','tPub','transf','dep','arr','buf','ret'];
-function val(){const v={city:$('city').value};ids.forEach(i=>{v[i]=parseFloat($(i).value)||0});return v}
+const ids=['ovr','emp','days','nights','pts','hotel','toll','hKm','hIdle','hDrv','ticket'];
+const FIX={dtr:25,dkz:25,idleCost:6000};
+function val(){const v={city:$('city').value};ids.forEach(i=>{v[i]=parseFloat($(i).value)||0});v.dpt=v.city==='Москва'?13:6.5;v.dtr=FIX.dtr;v.dkz=FIX.dkz;v.idleCost=FIX.idleCost;v.free=1;v.drv=1;v.idleDays=v.days;v.drvHotel=v.days>1?1:0;return v}
 const rows=(a)=>'<table>'+a.map(r=>`<tr class="${r[2]||''}"><td>${r[0]}</td><td>${fmt(r[1])}</td></tr>`).join('')+'</table>';
+function orderHtml(v,r){const c=r.c,k=CFG.kazan,f=n=>fmt(n);
+  const tar=(t)=>`старт ${t.start} ₽ (включено ${t.incl} км и ${t.inclMin} мин) + ${t.perkm} ₽/км + ${t.permin} ₽/мин, ${t.speed} км/ч`;
+  return `<ul><li><b>Пробег автомобиля</b> = расстояние в одну сторону ${r.km} км × 2 + ${v.dpt} км между точками × ${v.pts} точек. Расстояние берётся из справочника по городу или вводится вручную.</li>`+
+  `<li><b>Суточные</b> на человека: до 250 км — 1 000 ₽/сутки, от 250 км — 1 500 ₽/сутки (сейчас ${f(r.per)}).</li>`+
+  `<li><b>Такси</b> (Яндекс Go, Эконом) = старт + (км − включено) × цена за 1 км + (минуты − включено) × цена за 1 мин; минуты = км ÷ скорость. Казань: ${tar(k)}. ${c?c.name+': '+tar(c)+'.':''}</li>`+
+  `<li><b>Принято:</b> расстояние между точками 6,5 км (Москва — 13 км); трансферы вокзал/аэропорт — 25 км; один водитель; простой водителя на все дни командировки по 6 000 ₽ в день у служебного автомобиля; гостиница водителя служебного автомобиля — если поездка более 1 суток.</li>`+
+  `<li><b>Выбор:</b> рекомендуется вариант с наименьшими итоговыми затратами из трёх: служебный автомобиль, наёмный автомобиль или общественный транспорт с такси. При равенстве приоритет: общественный транспорт, затем служебный автомобиль. Расчёт ориентировочный.</li></ul>`}
 function render(){
   const v=val(),r=calculate(v,CFG);
-  $('perFix').textContent=r.km?fmt(r.per)+' в сутки ('+(r.km>250?'свыше':'до')+' 250 км)':'—';
+  $('calcOrder').innerHTML=orderHtml(v,r);
   $('distInfo').innerHTML=r.c?`Расстояние в одну сторону: <b>${r.km} км</b> `+(v.ovr>0?'(введено вручную)':`(справочник: ${r.c.src})`)+(r.c.chk&&!v.ovr?`. Проверочное значение: ${r.c.chk} км (${r.c.chksrc})`:'')+(r.c.note&&!v.ovr?`<div class="warn">${r.c.note}</div>`:''):'Город не найден';
-  $('taxiInfo').innerHTML=`Стоимость поездки такси: Казань — <b>${fmt(r.fKz)}</b>, между точками — <b>${fmt(r.fPt)}</b>, трансфер в городе — <b>${fmt(r.fTr)}</b>. Формула: старт + (км − включено в старт) × цена за 1 км + (время − включено в старт) × цена за 1 мин; время = км ÷ средняя скорость по городу (${r.c?r.c.speed:'—'} км/ч в городе командировки, ${CFG.kazan.speed} км/ч в Казани).`;
   const recEl=$('rec');recEl.textContent=r.rec;recEl.className='rec '+(r.km===0?'bad':r.rec.startsWith('Общественный')?'pub':'car');
-  const best=r.rec.startsWith('Общественный')?'pub':(v.free?'own':'hire');
-  const op=(k,t,x)=>`<div class="opt ${best===k?'best':''}"><span>${t}</span><b>${fmt(x)}</b></div>`;
+  const best=r.rec.startsWith('Общественный')?'pub':r.rec.startsWith('Служ')?'own':'hire';
+  const N=n=>Math.round(n).toLocaleString('ru-RU'),T=Math.round(r.tot*10)/10,pe=r.per;
+  const H={own:`пробег ${T} км × ${CFG.ownKm} ₽ = ${N(r.own.fuel)}; платные дороги ${N(r.own.toll)}; суточные ${v.days} дн. × ${N(pe)} ₽ × ${v.emp+v.drv} чел. = ${N(r.own.per)}; простой водителя ${v.idleDays} дн. × ${N(v.idleCost)} ₽ = ${N(r.own.idle)}; гостиница ${v.nights} ноч. × ${N(v.hotel)} ₽ × ${v.emp+v.drv*v.drvHotel} чел. = ${N(r.own.hot)}`,
+   hire:`пробег ${T} км × ${N(v.hKm)} ₽ = ${N(r.hire.serv)}; платные дороги ${N(r.hire.toll)}; суточные ${v.days} дн. × ${N(pe)} ₽ × ${v.emp+v.drv*v.hDrv} чел. = ${N(r.hire.per)}; простой ${v.idleDays} дн. × ${N(v.hIdle)} ₽ = ${N(r.hire.idle)}; гостиница ${v.nights} ноч. × ${N(v.hotel)} ₽ × ${v.emp+v.drv*v.hDrv} чел. = ${N(r.hire.hot)}`,
+   pub:`билеты ${N(v.ticket)} ₽ × ${v.emp} чел. = ${N(r.pub.tic)}; такси в Казани ${CFG.transfers} × ${N(r.fKz)} ₽ (${v.dkz} км) = ${N(r.pub.dep)}; такси в городе: ${v.pts} × ${N(r.fPt)} ₽ (${v.dpt} км) + ${CFG.transfers} × ${N(r.fTr)} ₽ (трансфер ${v.dtr} км) = ${N(r.pub.dst)}; суточные ${v.days} дн. × ${N(pe)} ₽ × ${v.emp} чел. = ${N(r.pub.per)}; гостиница ${v.nights} ноч. × ${N(v.hotel)} ₽ × ${v.emp} чел. = ${N(r.pub.hot)}`};
+  const mx=Math.max(r.own.total,r.hire.total,r.pub.total,1);
+  const op=(k,t,x)=>`<div class="opt2 ${best===k?'best':''}"><div class="ol"><span>${t}${best===k?' ✔ рекомендуется':''}</span><b>${fmt(x)}</b></div><div class="bar"><i style="width:${Math.round(x/mx*100)}%"></i></div><div class="how"><b>Как считал:</b> ${H[k]}.</div></div>`;
   $('opts').innerHTML=op('own','Служебный автомобиль',r.own.total)+op('hire','Наёмный автомобиль',r.hire.total)+op('pub','Общественный транспорт с такси',r.pub.total);
-  $('diffs').innerHTML=`Общественный транспорт минус автомобиль${v.free?' (служебный)':' (наёмный)'}: <b>${r.diff<0?'−':'+'}${fmt(Math.abs(r.diff))}</b><br>Наёмный минус служебный: <b>${r.dh<0?'−':'+'}${fmt(Math.abs(r.dh))}</b>`;
-  const ch=(ok,t)=>`<div class="chk ${ok?'y':'n'}">${ok?'✔':'✖'} ${t}</div>`;
-  $('checks').innerHTML=ch(r.checks.cost,'Затраты общественным транспортом не выше автомобиля')+ch(r.checks.time,'Разница по времени «от двери до двери» не более 1 часа')+ch(r.checks.transf,'Не более одной пересадки')+ch(!!r.checks.sched,'Отправление, прибытие, запас до встречи и обратный рейс соблюдены');
-  $('detail').innerHTML='<b>Служебный автомобиль</b>'+rows([['Топливо, амортизация, обслуживание ('+r.tot+' км × '+CFG.ownKm+' ₽)',r.own.fuel],['Платные дороги',r.own.toll],['Суточные (сотрудники и водители)',r.own.per],['Простой водителя',r.own.idle],['Гостиница',r.own.hot],['Итого',r.own.total,'tot']])
-  +'<b>Наёмный автомобиль</b>'+rows([['Услуга перевозки ('+r.tot+' км × '+v.hKm+' ₽)',r.hire.serv],['Платные дороги',r.hire.toll],['Суточные',r.hire.per],['Простой (ожидание)',r.hire.idle],['Гостиница',r.hire.hot],['Итого',r.hire.total,'tot']])
-  +'<b>Общественный транспорт</b>'+rows([['Билеты',r.pub.tic],['Такси в Казани (2 поездки)',r.pub.dep],['Такси в городе командировки (точки + 2 трансфера)',r.pub.dst],['Суточные',r.pub.per],['Гостиница',r.pub.hot],['Итого',r.pub.total,'tot']]);
+  const nm={own:'служебным автомобилем',hire:'наёмным автомобилем',pub:'общественным транспортом'},tt={own:r.own.total,hire:r.hire.total,pub:r.pub.total};
+  const others=Object.keys(tt).filter(k=>k!==best).sort((a,b)=>tt[a]-tt[b]);
+  let sv;
+  if(r.km===0)sv='Выберите город или введите расстояние — тогда появится расчёт.';
+  else sv=`Выгоднее всего: <b>${r.rec}</b> — ${fmt(tt[best])}.<small>`+others.map(k=>`Дешевле, чем ${nm[k]}, на ${fmt(tt[k]-tt[best])} (${fmt(tt[k])})`).join('; ')+'.</small>';
+  $('diffs').className='sav';$('diffs').innerHTML=sv;
 }
 document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',render);e.addEventListener('change',render)});
 render();
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>d.open=true));
 </script></body></html>
